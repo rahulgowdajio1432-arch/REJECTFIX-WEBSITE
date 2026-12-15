@@ -33,8 +33,20 @@ export const GOVT_SERVICES: ServiceItem[] = [
       { en: 'Incomplete family members list or missing salaried parent income proof.', kn: 'ಕುಟುಂಬ ಸದಸ್ಯರ ವಿವರ ಅಪೂರ್ಣ ಅಥವಾ ವೇತನದಾರ ಪೋಷಕರ ಆದಾಯ ದಾಖಲೆ ಕೊರತೆ.' },
       { en: 'Blurry or unreadable scanned self-declaration.', kn: 'ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣದ ಸ್ವಯಂ ಘೋಷಣೆ ಸ್ಕ್ಯಾನ್ ಪ್ರತಿ.' },
     ],
+    rejectionSolutions: [
+      {
+        reason: { en: 'Address mismatch between Ration Card and applied Hobli/Ward', kn: 'ರೇಷನ್ ಕಾರ್ಡ್ ಮತ್ತು ಹೋಬಳಿ/ವಾರ್ಡ್ ವಿಳಾಸ ವ್ಯತ್ಯಾಸ' },
+        solution: { en: 'Update current residence proof or select the exact Hobli matching your Ration Card/Voter ID jurisdiction.', kn: 'ನಿಮ್ಮ ರೇಷನ್ ಕಾರ್ಡ್ ಅಥವಾ ಮತದಾರರ ಚೀಟಿ ವಿಳಾಸಕ್ಕೆ ಸರಿಹೊಂದುವ ಹೋಬಳಿ ಆಯ್ಕೆ ಮಾಡಿ.' },
+      },
+      {
+        reason: { en: 'Salaried parent Form-16 or salary slip missing', kn: 'ವೇತನದಾರ ಪೋಷಕರ ಫಾರ್ಮ್-16 ಅಥವಾ ವೇತನ ಪತ್ರ ಕೊರತೆ' },
+        solution: { en: 'Attach the last 3 months salary slip, Form-16, or agricultural RTC copies before re-applying.', kn: 'ಮರು ಅರ್ಜಿಗೂ ಮುನ್ನ ಕಳೆದ 3 ತಿಂಗಳ ವೇತನ ಪತ್ರ, ಫಾರ್ಮ್-16 ಅಥವಾ ಕೃಷಿ RTC ಲಗತ್ತಿಸಿ.' },
+      },
+    ],
     officialPortalName: 'Nadakacheri Karnataka',
     officialPortalUrl: 'https://nadakacheri.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check Nadakacheri / Sakala Status', kn: 'ನಾಡಕಚೇರಿ / ಸಕಾಲ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ' },
+    statusCheckUrl: 'https://nadakacheri.karnataka.gov.in/AJSK/',
   },
   {
     id: 'caste-certificate',
@@ -66,8 +78,16 @@ export const GOVT_SERVICES: ServiceItem[] = [
       { en: 'Sub-caste spelling in School TC does not match official Gazette category.', kn: 'ಶಾಲಾ ಟಿಸಿಯಲ್ಲಿನ ಉಪಜಾತಿ ಹೆಸರು ಅಧಿಕೃತ ಪಟ್ಟಿಗೆ ಹೊಂದಾಣಿಕೆಯಾಗದಿರುವುದು.' },
       { en: 'Applying for OBC certificate without attaching parent income proof.', kn: 'ಪೋಷಕರ ಆದಾಯ ದಾಖಲೆ ಇಲ್ಲದೆ ಪ್ರವರ್ಗ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಅರ್ಜಿ ಸಲ್ಲಿಸುವುದು.' },
     ],
+    rejectionSolutions: [
+      {
+        reason: { en: 'Sub-caste spelling discrepancy in School TC', kn: 'ಶಾಲಾ ಟಿಸಿಯಲ್ಲಿ ಉಪಜಾತಿ ಅಕ್ಷರ ವ್ಯತ್ಯಾಸ' },
+        solution: { en: 'Provide father or paternal blood relative old Caste Certificate plus school study record to corroborate notified sub-caste.', kn: 'ತಂದೆ ಅಥವಾ ರಕ್ತ ಸಂಬಂಧಿಗಳ ಹಳೆಯ ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ ಮತ್ತು ಶಾಲಾ ದಾಖಲೆ ಲಗತ್ತಿಸಿ.' },
+      },
+    ],
     officialPortalName: 'Nadakacheri Karnataka',
     officialPortalUrl: 'https://nadakacheri.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check Caste/Income Status', kn: 'ಜಾತಿ/ಆದಾಯ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ' },
+    statusCheckUrl: 'https://nadakacheri.karnataka.gov.in/AJSK/',
   },
   {
     id: 'residence-domicile',
@@ -95,8 +115,16 @@ export const GOVT_SERVICES: ServiceItem[] = [
     commonRejections: [
       { en: 'Recent rental agreement submitted without historical proof of multi-year stay.', kn: 'ಹಲವು ವರ್ಷಗಳ ವಾಸಸ್ಥಳದ ಹಳೆಯ ದಾಖಲೆಗಳಿಲ್ಲದೆ ಕೇವಲ ಹೊಸ ಬಾಡಿಗೆ ಕರಾರು ಸಲ್ಲಿಸುವುದು.' },
     ],
+    rejectionSolutions: [
+      {
+        reason: { en: 'Missing multi-year continuous stay evidence', kn: 'ಹಲವು ವರ್ಷಗಳ ನಿರಂತರ ವಾಸದ ದಾಖಲೆ ಕೊರತೆ' },
+        solution: { en: 'Attach sequential school study certificates, old electricity bills, or previous rental agreements covering the full statutory duration.', kn: 'ಪೂರ್ಣ ಅವಧಿಯನ್ನು ತೋರಿಸುವ ಶಾಲಾ ವ್ಯಾಸಂಗ ಪತ್ರ ಅಥವಾ ಹಳೆಯ ವಿದ್ಯುತ್ ಬಿಲ್‌ಗಳನ್ನು ಸೇರಿಸಿ.' },
+      },
+    ],
     officialPortalName: 'Seva Sindhu Karnataka',
     officialPortalUrl: 'https://sevasindhu.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Track on Seva Sindhu', kn: 'ಸೇವಾ ಸಿಂಧುವಿನಲ್ಲಿ ಸ್ಥಿತಿ ನೋಡಿ' },
+    statusCheckUrl: 'https://sevasindhu.karnataka.gov.in/',
   },
   {
     id: 'birth-death-certificate',
@@ -128,6 +156,8 @@ export const GOVT_SERVICES: ServiceItem[] = [
     ],
     officialPortalName: 'e-JanMa Karnataka',
     officialPortalUrl: 'https://ejanma.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check e-JanMa Status', kn: 'ಇ-ಜನ್ಮ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ' },
+    statusCheckUrl: 'https://ejanma.karnataka.gov.in/',
   },
   {
     id: 'ration-card',
@@ -157,8 +187,16 @@ export const GOVT_SERVICES: ServiceItem[] = [
       { en: 'Applicant already linked to parents or spouse old ration card.', kn: 'ಅರ್ಜಿದಾರರ ಹೆಸರು ಈಗಾಗಲೇ ಹಳೆಯ ರೇಷನ್ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಸೇರಿರುವುದು.' },
       { en: 'Incomplete e-KYC of family members causing temporary suspension.', kn: 'ಕುಟುಂಬ ಸದಸ್ಯರ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಳ್ಳದ ಕಾರಣ ಕಾರ್ಡ್ ಸ್ಥಗಿತಗೊಳ್ಳುವುದು.' },
     ],
+    rejectionSolutions: [
+      {
+        reason: { en: 'Member still active on parent/previous family card', kn: 'ಹಳೆಯ ಕುಟುಂಬ ಕಾರ್ಡ್‌ನಲ್ಲಿ ಹೆಸರು ಉಳಿದಿರುವುದು' },
+        solution: { en: 'First request member deletion from the previous card at the Fair Price Shop/Taluk Food Office before adding to the new card.', kn: 'ಮೊದಲು ಹಳೆಯ ಕಾರ್ಡ್‌ನಿಂದ ಹೆಸರು ತೆಗೆದುಹಾಕಿದ ನಂತರ ಹೊಸ ಕಾರ್ಡ್‌ಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ.' },
+      },
+    ],
     officialPortalName: 'Ahara Karnataka',
     officialPortalUrl: 'https://ahara.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check Ration Card Status', kn: 'ರೇಷನ್ ಕಾರ್ಡ್ ಸ್ಥಿತಿ ನೋಡಿ' },
+    statusCheckUrl: 'https://ahara.karnataka.gov.in/',
   },
   {
     id: 'e-khata',
@@ -191,6 +229,8 @@ export const GOVT_SERVICES: ServiceItem[] = [
     ],
     officialPortalName: 'BBMP e-Aasthi / e-Swathu',
     officialPortalUrl: 'https://bbmpeaasthi.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check Draft / Final e-Khata', kn: 'ಇ-ಖಾತಾ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ' },
+    statusCheckUrl: 'https://bbmpeaasthi.karnataka.gov.in/',
   },
   {
     id: 'bhoomi-rtc',
@@ -220,6 +260,8 @@ export const GOVT_SERVICES: ServiceItem[] = [
     ],
     officialPortalName: 'Bhoomi Land Records',
     officialPortalUrl: 'https://landrecords.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check Mutation / RTC Status', kn: 'ಮ್ಯುಟೇಶನ್ / RTC ಸ್ಥಿತಿ ನೋಡಿ' },
+    statusCheckUrl: 'https://landrecords.karnataka.gov.in/',
   },
   {
     id: 'driving-licence',
@@ -250,6 +292,8 @@ export const GOVT_SERVICES: ServiceItem[] = [
     ],
     officialPortalName: 'Parivahan Sewa',
     officialPortalUrl: 'https://parivahan.gov.in/',
+    statusCheckLabel: { en: 'Check DL / RC Status', kn: 'DL / RC ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ' },
+    statusCheckUrl: 'https://parivahan.gov.in/',
   },
   {
     id: 'social-pensions',
@@ -279,5 +323,7 @@ export const GOVT_SERVICES: ServiceItem[] = [
     ],
     officialPortalName: 'Seva Sindhu Karnataka',
     officialPortalUrl: 'https://sevasindhu.karnataka.gov.in/',
+    statusCheckLabel: { en: 'Check Pension Application Status', kn: 'ಪಿಂಚಣಿ ಅರ್ಜಿ ಸ್ಥಿತಿ ನೋಡಿ' },
+    statusCheckUrl: 'https://sevasindhu.karnataka.gov.in/',
   },
 ];

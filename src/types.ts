@@ -15,6 +15,7 @@ export type PageId =
   | 'rejections'
   | 'notifications'
   | 'help'
+  | 'dashboard'
   | 'about'
   | 'privacy'
   | 'terms';
@@ -36,6 +37,11 @@ export interface DistrictItem {
 
 export type ServiceCategory = 'certificates' | 'property' | 'welfare' | 'transport';
 
+export interface ServiceRejectionSolution {
+  reason: BiText;
+  solution: BiText;
+}
+
 export interface ServiceItem {
   id: string;
   category: ServiceCategory;
@@ -48,8 +54,11 @@ export interface ServiceItem {
   documents: BiText[];
   steps: BiText[];
   commonRejections: BiText[];
+  rejectionSolutions?: ServiceRejectionSolution[];
   officialPortalName: string;
   officialPortalUrl: string;
+  statusCheckLabel?: BiText;
+  statusCheckUrl?: string;
 }
 
 export type ScholarshipCategory = 'state' | 'central' | 'minority' | 'special';

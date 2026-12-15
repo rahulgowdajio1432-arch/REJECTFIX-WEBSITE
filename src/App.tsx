@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
+import { AuthModal } from './components/AuthModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { AuthProvider } from './context/AuthContext';
 import { DistrictsPage } from './pages/DistrictsPage';
 import { ExamsPage } from './pages/ExamsPage';
 import { HelpCenterPage } from './pages/HelpCenterPage';
@@ -10,6 +13,7 @@ import { RejectionHelpPage } from './pages/RejectionHelpPage';
 import { ScholarshipsPage } from './pages/ScholarshipsPage';
 import { ServicesPage } from './pages/ServicesPage';
 import { StatusDirectoryPage } from './pages/StatusDirectoryPage';
+import { UserDashboardPage } from './pages/UserDashboardPage';
 import { Language, PageId } from './types';
 
 const VALID_PAGES: PageId[] = [
@@ -22,14 +26,18 @@ const VALID_PAGES: PageId[] = [
   'rejections',
   'notifications',
   'help',
+  'dashboard',
   'about',
   'privacy',
   'terms',
 ];
 
-function getInitialPage(): PageId {
-  const hash = window.location.hash.replace('#', '') as PageId;
-  return VALID_PAGES.includes(hash) ? hash : 'home';
+function parseHashRoute(): { page: PageId; targetId: string | null } {
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw) return { page: 'home', targetId: null };
+  const [pagePart, idPart] = raw.split('/');
+  const page = VALID_PAGES.includes(pagePart as PageId) ? (pagePart as PageId) : 'home';
+  return { page, targetId: idPart || null };
 }
 
 export default function App() {
@@ -42,8 +50,11 @@ export default function App() {
     }
   });
 
-  const [activePage, setActivePage] = useState<PageId>(getInitialPage);
-  const [highlightId, setHighlightId] = useState<string | null>(null);
+  const initialRoute = parseHashRoute();
+  const [activePage, setActivePage] = useState<PageId>(initialRoute.page);
+  const [highlightId, setHighlightId] = useState<string | null>(initialRoute.targetId);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
 
   useEffect(() => {
     try {
@@ -56,34 +67,74 @@ export default function App() {
 
   useEffect(() => {
     const onHashChange = () => {
-      setActivePage(getInitialPage());
+      const parsed = parseHashRoute();
+      setActivePage(parsed.page);
+      setHighlightId(parsed.targetId);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const handleNavigate = (page: PageId, targetId?: string) => {
+  const handleNavigate = (page: PageId, targetId?: string | null) => {
+    const cleanId = targetId ?? null;
     setActivePage(page);
-    setHighlightId(targetId ?? null);
-    window.location.hash = page === 'home' ? '' : page;
+    setHighlightId(cleanId);
+    if (page === 'home') {
+      window.location.hash = '';
+    } else if (cleanId) {
+      window.location.hash = `${page}/${cleanId}`;
+    } else {
+      window.location.hash = page;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleToggleLang = () => {
     setLang((prev) => (prev === 'en' ? 'kn' : 'en'));
   };
 
+  const handleOpenAuth = (mode: 'login' | 'register') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
   const renderPage = () => {
     switch (activePage) {
       case 'home':
-        return <HomeDashboard lang={lang} onNavigate={handleNavigate} />;
+        return (
+          <HomeDashboard
+            lang={lang}
+            onNavigate={handleNavigate}
+            onOpenAuth={handleOpenAuth}
+          />
+        );
       case 'services':
-        return <ServicesPage lang={lang} highlightId={highlightId} />;
+        return (
+          <ServicesPage
+            lang={lang}
+            highlightId={highlightId}
+            onSelectService={(id) => handleNavigate('services', id)}
+            onOpenAuth={handleOpenAuth}
+          />
+        );
       case 'districts':
         return <DistrictsPage lang={lang} highlightId={highlightId} />;
       case 'scholarships':
-        return <ScholarshipsPage lang={lang} highlightId={highlightId} />;
+        return (
+          <ScholarshipsPage
+            lang={lang}
+            highlightId={highlightId}
+            onSelectScholarship={(id) => handleNavigate('scholarships', id)}
+          />
+        );
       case 'exams':
-        return <ExamsPage lang={lang} highlightId={highlightId} />;
+        return (
+          <ExamsPage
+            lang={lang}
+            highlightId={highlightId}
+            onSelectExam={(id) => handleNavigate('exams', id)}
+          />
+        );
       case 'status':
         return <StatusDirectoryPage lang={lang} />;
       case 'rejections':
@@ -92,6 +143,14 @@ export default function App() {
         return <NotificationsPage lang={lang} />;
       case 'help':
         return <HelpCenterPage lang={lang} />;
+      case 'dashboard':
+        return (
+          <UserDashboardPage
+            lang={lang}
+            onNavigate={handleNavigate}
+            onOpenAuth={handleOpenAuth}
+          />
+        );
       case 'about':
         return <LegalAboutPage lang={lang} mode="about" onNavigate={handleNavigate} />;
       case 'privacy':
@@ -99,18 +158,36 @@ export default function App() {
       case 'terms':
         return <LegalAboutPage lang={lang} mode="terms" onNavigate={handleNavigate} />;
       default:
-        return <HomeDashboard lang={lang} onNavigate={handleNavigate} />;
+        return (
+          <HomeDashboard
+            lang={lang}
+            onNavigate={handleNavigate}
+            onOpenAuth={handleOpenAuth}
+          />
+        );
     }
   };
 
   return (
-    <Layout
-      lang={lang}
-      onToggleLang={handleToggleLang}
-      activePage={activePage}
-      onNavigate={(page) => handleNavigate(page)}
-    >
-      {renderPage()}
-    </Layout>
+    <ErrorBoundary>
+      <AuthProvider currentLang={lang} onSyncLang={setLang}>
+        <Layout
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          activePage={activePage}
+          onNavigate={(page, targetId) => handleNavigate(page, targetId)}
+          onOpenAuth={handleOpenAuth}
+        >
+          {renderPage()}
+        </Layout>
+        <AuthModal
+          isOpen={authModalOpen}
+          initialMode={authModalMode}
+          lang={lang}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={() => handleNavigate('dashboard')}
+        />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

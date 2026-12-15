@@ -1,0 +1,47 @@
+interface BrandLogoProps {
+  compact?: boolean;
+  darkText?: boolean;
+}
+
+export function BrandLogo({ compact = false, darkText = true }: BrandLogoProps) {
+  return (
+    <span className="inline-flex items-center gap-2.5 shrink-0">
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 36 36"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0"
+      >
+        <defs>
+          <linearGradient id="rfxShieldGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1D4ED8" />
+            <stop offset="100%" stopColor="#06B6D4" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M18 3L5 8.2V17.4C5 25.1 10.5 31.8 18 33.8C25.5 31.8 31 25.1 31 17.4V8.2L18 3Z"
+          fill="url(#rfxShieldGrad)"
+        />
+        <path
+          d="M12.5 18.2L16.3 22L24 13.8"
+          stroke="#FFFFFF"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {!compact && (
+        <span
+          className={`font-display text-lg font-extrabold tracking-tight whitespace-nowrap ${
+            darkText ? 'text-[#0B1E3D]' : 'text-white'
+          }`}
+        >
+          REJECTFIX
+        </span>
+      )}
+    </span>
+  );
+}

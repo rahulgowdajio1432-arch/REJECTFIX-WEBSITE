@@ -1,8 +1,10 @@
 import { AlertTriangle, FileCheck2, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import deskChecklistImg from '../assets/images/document_checklist_desk_1797344876404.jpg';
 import { ChecklistBox } from '../components/ChecklistBox';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { useAuth } from '../context/AuthContext';
 import { REJECTION_GUIDES } from '../data/rejections';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language } from '../types';
@@ -23,9 +25,16 @@ const CAT_LABELS: Record<RejectionCat, { en: string; kn: string }> = {
 };
 
 export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps) {
+  const { user, recordRecentItem } = useAuth();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<RejectionCat>('all');
   const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    if (highlightId && user) {
+      void recordRecentItem(`rejection:${highlightId}`);
+    }
+  }, [highlightId, user, recordRecentItem]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -64,7 +73,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
           <div className="relative min-h-[200px] lg:col-span-5 bg-slate-100">
             {!imgFailed ? (
               <img
-                src="/src/assets/images/document_checklist_desk_1797344876404.jpg"
+                src={deskChecklistImg}
                 alt={lang === 'en' ? 'Organized document review desk' : 'ದಾಖಲೆ ಪರಿಶೀಲನೆ ಮೇಜು'}
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
@@ -128,6 +137,9 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
           {filtered.map((guide) => (
             <article
               key={guide.id}
+              onClick={() => {
+                if (user) void recordRecentItem(`rejection:${guide.id}`);
+              }}
               className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
                 highlightId === guide.id ? 'border-[#0891B2]' : 'border-slate-200'
               }`}

@@ -7,15 +7,19 @@ import {
   ExternalLink,
   GraduationCap,
   HelpCircle,
+  LayoutDashboard,
   MapPin,
   Search,
   ShieldCheck,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import civicHeroImg from '../assets/images/karnataka_civic_architecture_1797344874738.jpg';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { useAuth } from '../context/AuthContext';
 import { KARNATAKA_DISTRICTS } from '../data/districts';
 import { EXAMS_DATA } from '../data/exams';
+import { HELP_FAQS } from '../data/helpFaqs';
 import { NOTIFICATIONS_DATA } from '../data/notifications';
 import { REJECTION_GUIDES } from '../data/rejections';
 import { SCHOLARSHIPS_DATA } from '../data/scholarships';
@@ -26,9 +30,11 @@ import { Language, PageId } from '../types';
 interface HomeDashboardProps {
   lang: Language;
   onNavigate: (page: PageId, highlightId?: string) => void;
+  onOpenAuth: (mode: 'login' | 'register') => void;
 }
 
-export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
+export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardProps) {
+  const { user, profile } = useAuth();
   const [query, setQuery] = useState('');
   const [heroImgFailed, setHeroImgFailed] = useState(false);
 
@@ -88,6 +94,22 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
     return matches.slice(0, 8);
   }, [query]);
 
+  // Direct Smart Service Shortcuts -> open exact relevant page!
+  const smartShortcuts: Array<{
+    page: PageId;
+    targetId: string;
+    label: { en: string; kn: string };
+  }> = [
+    { page: 'services', targetId: 'income-certificate', label: { en: 'Income Certificate', kn: 'ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ' } },
+    { page: 'services', targetId: 'caste-certificate', label: { en: 'Caste Certificate', kn: 'ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ' } },
+    { page: 'services', targetId: 'residence-domicile', label: { en: 'Residence Certificate', kn: 'ವಾಸಸ್ಥಳ ಪ್ರಮಾಣಪತ್ರ' } },
+    { page: 'services', targetId: 'ration-card', label: { en: 'Ration Card', kn: 'ರೇಷನ್ ಕಾರ್ಡ್' } },
+    { page: 'services', targetId: 'e-khata', label: { en: 'e-Khata / e-Aasthi', kn: 'ಇ-ಖಾತಾ' } },
+    { page: 'scholarships', targetId: 'ssp-post-matric', label: { en: 'SSP Scholarship', kn: 'SSP ವಿದ್ಯಾರ್ಥಿವೇತನ' } },
+    { page: 'exams', targetId: 'kpsc', label: { en: 'KPSC Guidance', kn: 'KPSC ಮಾರ್ಗದರ್ಶನ' } },
+    { page: 'exams', targetId: 'kea', label: { en: 'KEA Guidance', kn: 'KEA ಮಾರ್ಗದರ್ಶನ' } },
+  ];
+
   const moduleCards: Array<{
     page: PageId;
     title: { en: string; kn: string };
@@ -107,12 +129,12 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
     },
     {
       page: 'districts',
-      title: UI_TEXT.nav.districts,
+      title: { en: 'All 31 Karnataka Districts', kn: 'ಎಲ್ಲಾ 31 ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು' },
       desc: {
         en: 'All 31 Karnataka districts with taluk notes, civic centers & official NIC portals.',
         kn: 'ಎಲ್ಲಾ 31 ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು, ತಾಲೂಕು ಮಾಹಿತಿ, ಸೇವಾ ಕೇಂದ್ರಗಳು ಮತ್ತು NIC ಪೋರ್ಟಲ್‌ಗಳು.',
       },
-      meta: { en: 'All 31 Districts Covered', kn: 'ಎಲ್ಲಾ 31 ಜಿಲ್ಲೆಗಳ ಮಾಹಿತಿ' },
+      meta: { en: '31 Districts Covered', kn: '31 ಜಿಲ್ಲೆಗಳ ಮಾಹಿತಿ' },
       icon: MapPin,
     },
     {
@@ -159,16 +181,41 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
 
   return (
     <div className="space-y-8">
-      {/* Clear Non-Government Notice */}
-      <DisclaimerBanner lang={lang} />
+      {/* Personalized Citizen Welcome Strip (when logged in) OR Guest Notice */}
+      {user && profile ? (
+        <div className="rounded-2xl border border-cyan-200/80 bg-white/80 backdrop-blur-md px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between shadow-xs">
+          <div className="space-y-0.5">
+            <p className="text-sm font-bold text-[#0B1E3D]">
+              {lang === 'en' ? `Welcome, ${profile.fullName}` : `ಸ್ವಾಗತ, ${profile.fullName}`}
+            </p>
+            <p className="text-xs text-slate-600">
+              {lang === 'en' ? 'Citizen ID:' : 'ನಾಗರಿಕ ID:'}{' '}
+              <span className="font-mono font-semibold text-[#0891B2] tabular-nums">
+                {profile.citizenCode}
+              </span>{' '}
+              · {profile.email}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('dashboard')}
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#16325C] whitespace-nowrap shrink-0"
+          >
+            <LayoutDashboard className="h-3.5 w-3.5 text-cyan-300" />
+            <span>{t(UI_TEXT.nav.dashboard, lang)}</span>
+          </button>
+        </div>
+      ) : (
+        <DisclaimerBanner lang={lang} />
+      )}
 
-      {/* Hero Section: Balanced 2-Column Split + Full-Width KPI Strip */}
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0B1E3D] text-white">
+      {/* Premium Navy + Royal Blue + Cyan Hero Section */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0A192F] via-[#0F294A] to-[#1E3A8A] text-white shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
           <div className="p-6 sm:p-8 lg:col-span-7 lg:p-10 flex flex-col justify-center space-y-6">
             <div className="space-y-3">
-              <p className="text-xs font-medium text-cyan-300">
-                {t(UI_TEXT.actions.guestModeLabel, lang)} · {t({ en: 'Karnataka Statewide', kn: 'ಕರ್ನಾಟಕ ರಾಜ್ಯವ್ಯಾಪಿ' }, lang)}
+              <p className="text-xs font-semibold text-cyan-300">
+                {t(UI_TEXT.tagline, lang)}
               </p>
               <h1
                 className="font-display font-bold tracking-tight text-white leading-[1.15]"
@@ -194,12 +241,12 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t(UI_TEXT.actions.searchPlaceholder, lang)}
-                  className="h-12 w-full rounded-xl border border-white/15 bg-white pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#06B6D4] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"
+                  className="h-12 w-full rounded-xl border border-white/20 bg-white/95 backdrop-blur-md pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#06B6D4] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"
                 />
               </div>
 
               {query.trim().length > 0 && (
-                <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2 text-[#0F172A] shadow-lg">
+                <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2 text-[#0F172A] shadow-xl">
                   {searchResults.length > 0 ? (
                     <ul className="divide-y divide-slate-100">
                       {searchResults.map((res) => (
@@ -228,12 +275,26 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
               )}
             </div>
 
+            {/* Smart Direct Service Buttons */}
+            <div className="flex flex-wrap gap-2">
+              {smartShortcuts.map((sc) => (
+                <button
+                  key={`${sc.page}-${sc.targetId}`}
+                  type="button"
+                  onClick={() => onNavigate(sc.page, sc.targetId)}
+                  className="rounded-lg border border-white/15 bg-white/10 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-cyan-100 transition-colors hover:bg-white/20 hover:text-white whitespace-nowrap"
+                >
+                  {t(sc.label, lang)}
+                </button>
+              ))}
+            </div>
+
             {/* Primary & Secondary Hero Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('rejections')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0891B2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#06B6D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#06B6D4] px-5 py-2.5 text-sm font-semibold text-[#0A192F] transition-colors hover:bg-[#22D3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap shrink-0"
               >
                 <span>{t(UI_TEXT.home.ctaPrimary, lang)}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -241,10 +302,19 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
               <button
                 type="button"
                 onClick={() => onNavigate('status')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] whitespace-nowrap shrink-0"
               >
                 <span>{t(UI_TEXT.home.ctaSecondary, lang)}</span>
               </button>
+              {!user && (
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-cyan-300/40 bg-transparent px-4 py-2.5 text-sm font-semibold text-cyan-200 transition-colors hover:bg-white/10 whitespace-nowrap shrink-0"
+                >
+                  <span>{t(UI_TEXT.actions.loginRegister, lang)}</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -252,7 +322,7 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
           <div className="relative min-h-[240px] lg:col-span-5 bg-[#122B54]">
             {!heroImgFailed ? (
               <img
-                src="/src/assets/images/karnataka_civic_architecture_1797344874738.jpg"
+                src={civicHeroImg}
                 alt={lang === 'en' ? 'Vidhana Soudha Bengaluru civic architecture' : 'ಬೆಂಗಳೂರು ವಿಧಾನಸೌಧ ಕಟ್ಟಡ'}
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgFailed(true)}
@@ -266,12 +336,12 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
                 </div>
               </div>
             )}
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1E3D]/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0B1E3D]/55 lg:via-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A192F]/75 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0A192F]/55 lg:via-transparent" />
           </div>
         </div>
 
         {/* Full-Width 4-Column KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 bg-[#0F294A]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 bg-[#0A192F]/70 backdrop-blur-md">
           <div className="border-b lg:border-b-0 border-r border-white/10 px-5 py-4">
             <p className="font-mono text-2xl font-semibold text-white tabular-nums">31</p>
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.districts, lang)}</p>
@@ -300,7 +370,7 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
           <button
             type="button"
             onClick={() => onNavigate('help')}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0891B2] hover:text-[#0E7490] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0891B2] hover:text-[#0E7490] rounded"
           >
             <HelpCircle className="h-4 w-4" aria-hidden="true" />
             <span>{t(UI_TEXT.nav.help, lang)}</span>
@@ -315,11 +385,11 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
                 key={card.page}
                 type="button"
                 onClick={() => onNavigate(card.page)}
-                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-[#0891B2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white/90 backdrop-blur-xs p-5 text-left transition-all hover:border-[#0891B2] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-50 text-[#0891B2]">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-50 to-blue-50 text-[#1D4ED8]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="text-xs font-medium text-slate-500">{t(card.meta, lang)}</span>
@@ -363,7 +433,7 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate('rejections', guide.id)}
-                  className="flex w-full items-start justify-between gap-4 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
+                  className="flex w-full items-start justify-between gap-4 text-left group rounded"
                 >
                   <div className="space-y-1">
                     <p className="text-sm font-semibold text-[#0B1E3D] group-hover:text-[#0891B2] transition-colors">
@@ -415,52 +485,78 @@ export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
         </div>
       </section>
 
-      {/* Recent Notifications Preview */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div className="flex items-center gap-2">
-            <Bell className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
-            <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
-              {t(UI_TEXT.home.notificationsPreviewTitle, lang)}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('notifications')}
-            className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
-          >
-            {t(UI_TEXT.actions.exploreAll, lang)}
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {NOTIFICATIONS_DATA.slice(0, 3).map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-3"
+      {/* Latest Government Notifications + FAQs Preview */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+                {t(UI_TEXT.home.notificationsPreviewTitle, lang)}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('notifications')}
+              className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
             >
-              <div className="space-y-1.5">
+              {t(UI_TEXT.actions.exploreAll, lang)}
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {NOTIFICATIONS_DATA.slice(0, 3).map((item) => (
+              <article
+                key={item.id}
+                className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-2"
+              >
                 <p className="text-xs text-slate-500">
                   {item.officialSource} · {item.dateLabel}
                 </p>
                 <h3 className="text-sm font-semibold text-[#0B1E3D] leading-snug">
                   {t(item.title, lang)}
                 </h3>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  {t(item.summary, lang)}
+                <a
+                  href={item.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
+                >
+                  <span>{t(UI_TEXT.actions.openOfficialPortal, lang)}</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center gap-2">
+              <HelpCircle className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
+              <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+                {lang === 'en' ? 'Frequently Asked Questions' : 'ಸಾಮಾನ್ಯ ಪ್ರಶ್ನೋತ್ತರಗಳು'}
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('help')}
+              className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
+            >
+              {t(UI_TEXT.actions.exploreAll, lang)}
+            </button>
+          </div>
+
+          <ul className="divide-y divide-slate-100">
+            {HELP_FAQS.slice(0, 3).map((faq) => (
+              <li key={faq.id} className="py-3 first:pt-1 last:pb-1 space-y-1">
+                <p className="text-sm font-semibold text-[#0B1E3D]">{t(faq.question, lang)}</p>
+                <p className="text-xs leading-relaxed text-slate-600 line-clamp-2">
+                  {t(faq.answer, lang)}
                 </p>
-              </div>
-              <a
-                href={item.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
-              >
-                <span>{t(UI_TEXT.actions.openOfficialPortal, lang)}</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </article>
-          ))}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </div>

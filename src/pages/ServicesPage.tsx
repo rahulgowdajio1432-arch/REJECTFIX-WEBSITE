@@ -1,8 +1,9 @@
-import { ChevronDown, ChevronUp, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowLeft, Bookmark, CheckCircle2, ExternalLink, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChecklistBox } from '../components/ChecklistBox';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { useAuth } from '../context/AuthContext';
 import { GOVT_SERVICES } from '../data/services';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language, ServiceCategory } from '../types';
@@ -10,6 +11,8 @@ import { Language, ServiceCategory } from '../types';
 interface ServicesPageProps {
   lang: Language;
   highlightId?: string | null;
+  onSelectService?: (serviceId: string | null) => void;
+  onOpenAuth?: (mode: 'login' | 'register') => void;
 }
 
 const CATEGORIES: Array<'all' | ServiceCategory> = ['all', 'certificates', 'property', 'welfare', 'transport'];
@@ -22,10 +25,42 @@ const CATEGORY_LABELS: Record<'all' | ServiceCategory, { en: string; kn: string 
   transport: { en: 'Transport & RTO', kn: 'ಸಾರಿಗೆ ಮತ್ತು RTO' },
 };
 
-export function ServicesPage({ lang, highlightId }: ServicesPageProps) {
+export function ServicesPage({
+  lang,
+  highlightId,
+  onSelectService,
+  onOpenAuth,
+}: ServicesPageProps) {
+  const { user, profile, toggleSavedService, recordRecentItem } = useAuth();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | ServiceCategory>('all');
-  const [expandedId, setExpandedId] = useState<string | null>(highlightId ?? GOVT_SERVICES[0].id);
+  const [activeId, setActiveId] = useState<string | null>(highlightId ?? null);
+
+  useEffect(() => {
+    setActiveId(highlightId ?? null);
+  }, [highlightId]);
+
+  const activeService = useMemo(
+    () => GOVT_SERVICES.find((s) => s.id === activeId) ?? null,
+    [activeId]
+  );
+
+  useEffect(() => {
+    if (activeService && user) {
+      void recordRecentItem(`service:${activeService.id}`);
+    }
+  }, [activeService, user, recordRecentItem]);
+
+  const openService = (id: string) => {
+    setActiveId(id);
+    onSelectService?.(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const closeService = () => {
+    setActiveId(null);
+    onSelectService?.(null);
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -41,6 +76,164 @@ export function ServicesPage({ lang, highlightId }: ServicesPageProps) {
     });
   }, [search, category]);
 
+  // Dedicated Service Guidance Page when a specific service is opened
+  if (activeService) {
+    const isSaved = profile?.savedServiceIds.includes(activeService.id) ?? false;
+
+    const handleSaveClick = () => {
+      if (!user) {
+        onOpenAuth?.('login');
+        return;
+      }
+      void toggleSavedService(activeService.id);
+    };
+
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={closeService}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#0B1E3D] hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4 text-[#0891B2]" />
+            <span>{t(UI_TEXT.actions.hideDetails, lang)}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSaveClick}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg border px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors ${
+              isSaved
+                ? 'border-[#0891B2] bg-cyan-50 text-[#0891B2]'
+                : 'border-slate-200 bg-white text-[#0B1E3D] hover:border-[#0891B2]'
+            }`}
+          >
+            <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-[#0891B2]' : ''}`} />
+            <span>{isSaved ? t(UI_TEXT.actions.savedService, lang) : t(UI_TEXT.actions.saveService, lang)}</span>
+          </button>
+        </div>
+
+        <DisclaimerBanner lang={lang} compact />
+
+        {/* 1. Service Information Header */}
+        <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0B1E3D] to-[#1E3A8A] p-6 sm:p-8 text-white space-y-4">
+          <p className="text-xs font-medium text-cyan-300">
+            {t(UI_TEXT.nav.services, lang)} / {t(CATEGORY_LABELS[activeService.category], lang)} · {t(activeService.department, lang)}
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            {t(activeService.name, lang)}
+          </h1>
+          <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-slate-200">
+            {t(activeService.summary, lang)}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 max-w-2xl">
+            <div className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-3">
+              <p className="text-[11px] text-cyan-200">{t(UI_TEXT.labels.timeline, lang)}</p>
+              <p className="text-sm font-semibold text-white">{t(activeService.timeline, lang)}</p>
+            </div>
+            <div className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-3">
+              <p className="text-[11px] text-cyan-200">{t(UI_TEXT.labels.fee, lang)}</p>
+              <p className="text-sm font-semibold text-white">{t(activeService.feeEstimate, lang)}</p>
+            </div>
+          </div>
+
+          {/* 5. Official Apply Link & 6. Check Application Status Link */}
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <ExternalPortalButton
+              url={activeService.officialPortalUrl}
+              label={`${t(UI_TEXT.actions.openOfficialPortal, lang)} (${activeService.officialPortalName})`}
+              lang={lang}
+            />
+            {activeService.statusCheckUrl && (
+              <a
+                href={activeService.statusCheckUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 whitespace-nowrap"
+              >
+                <span>
+                  {activeService.statusCheckLabel
+                    ? t(activeService.statusCheckLabel, lang)
+                    : t(UI_TEXT.actions.checkStatusOfficial, lang)}
+                </span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </section>
+
+        {/* 2. Eligibility & 3. Required Documents */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-6 space-y-6">
+            <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+              <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+                01. {t(UI_TEXT.labels.eligibility, lang)}
+              </h2>
+              <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
+                {activeService.eligibility.map((item, idx) => (
+                  <li key={idx}>{t(item, lang)}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+              <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+                02. {t(UI_TEXT.labels.applicationSteps, lang)}
+              </h2>
+              <ol className="space-y-2.5 text-sm text-slate-700">
+                {activeService.steps.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <span className="font-mono text-xs font-semibold text-[#0891B2] mt-0.5 tabular-nums">
+                      0{idx + 1}.
+                    </span>
+                    <span>{t(step, lang)}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+
+          {/* 3. Required Documents Checklist & 7. Rejection Reasons and Solutions */}
+          <div className="lg:col-span-6 space-y-6">
+            <ChecklistBox
+              storageKey={`srv_${activeService.id}`}
+              items={activeService.documents}
+              lang={lang}
+              title={`03. ${t(UI_TEXT.labels.documentsChecklist, lang)}`}
+            />
+
+            <section className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-6 space-y-3">
+              <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+                04. {lang === 'en' ? 'Rejection Reasons & Solutions' : 'ತಿರಸ್ಕಾರ ಕಾರಣಗಳು ಮತ್ತು ಪರಿಹಾರಗಳು'}
+              </h2>
+              {activeService.rejectionSolutions && activeService.rejectionSolutions.length > 0 ? (
+                <div className="space-y-3">
+                  {activeService.rejectionSolutions.map((rs, idx) => (
+                    <div key={idx} className="rounded-lg border border-amber-200 bg-white p-3.5 space-y-1.5">
+                      <p className="text-xs font-bold text-[#0B1E3D]">{t(rs.reason, lang)}</p>
+                      <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-700">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0891B2]" />
+                        <span>{t(rs.solution, lang)}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 list-disc pl-4">
+                  {activeService.commonRejections.map((rej, idx) => (
+                    <li key={idx}>{t(rej, lang)}</li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
@@ -50,8 +243,8 @@ export function ServicesPage({ lang, highlightId }: ServicesPageProps) {
         <p className="text-sm text-slate-600 max-w-3xl">
           {t(
             {
-              en: 'Document checklists, Sakala timelines, application steps, and common rejection causes for Karnataka citizen certificates, e-Khata, Ration Cards, and RTO services.',
-              kn: 'ಕರ್ನಾಟಕ ನಾಗರಿಕ ಪ್ರಮಾಣಪತ್ರಗಳು, ಇ-ಖಾತಾ, ರೇಷನ್ ಕಾರ್ಡ್ ಮತ್ತು ಸಾರಿಗೆ ಸೇವೆಗಳಿಗೆ ದಾಖಲೆ ಪಟ್ಟಿ, ಸಕಾಲ ಅವಧಿ, ಅರ್ಜಿ ಹಂತಗಳು ಮತ್ತು ತಿರಸ್ಕಾರ ಕಾರಣಗಳು.',
+              en: 'Select any Karnataka government service below to open its dedicated guidance page—including eligibility, document checklists, official apply & status links, and rejection solutions.',
+              kn: 'ಸಂಪೂರ್ಣ ಅರ್ಹತೆ, ದಾಖಲೆ ಪಟ್ಟಿ, ಅಧಿಕೃತ ಅರ್ಜಿ ಮತ್ತು ಸ್ಥಿತಿ ಲಿಂಕ್‌ಗಳು ಹಾಗೂ ತಿರಸ್ಕಾರ ಪರಿಹಾರಗಳನ್ನು ನೋಡಲು ಕೆಳಗಿನ ಯಾವುದೇ ಸರ್ಕಾರಿ ಸೇವೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿ.',
             },
             lang
           )}
@@ -98,121 +291,61 @@ export function ServicesPage({ lang, highlightId }: ServicesPageProps) {
           {t(UI_TEXT.labels.noResults, lang)}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filtered.map((srv) => {
-            const isOpen = expandedId === srv.id;
+            const isSaved = profile?.savedServiceIds.includes(srv.id) ?? false;
             return (
               <article
                 key={srv.id}
-                className={`rounded-xl border bg-white transition-colors ${
-                  isOpen ? 'border-[#0891B2]' : 'border-slate-200'
-                }`}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 sm:p-6 transition-colors hover:border-[#0891B2]"
               >
-                <div className="p-5 sm:p-6">
-                  <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                    <div className="space-y-1.5 max-w-3xl">
-                      <p className="text-xs text-slate-500">
-                        {t(CATEGORY_LABELS[srv.category], lang)} · {t(srv.department, lang)}
-                      </p>
-                      <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D]">
-                        {t(srv.name, lang)}
-                      </h2>
-                      <p className="text-sm leading-relaxed text-slate-600">
-                        {t(srv.summary, lang)}
-                      </p>
-                      <p className="pt-1 text-xs text-slate-500">
-                        <span className="font-semibold text-slate-700">{t(UI_TEXT.labels.timeline, lang)}:</span>{' '}
-                        {t(srv.timeline, lang)} ·{' '}
-                        <span className="font-semibold text-slate-700">{t(UI_TEXT.labels.fee, lang)}:</span>{' '}
-                        {t(srv.feeEstimate, lang)}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedId(isOpen ? null : srv.id)}
-                        aria-expanded={isOpen}
-                        className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-[#0B1E3D] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
-                      >
-                        <span>
-                          {isOpen
-                            ? t(UI_TEXT.actions.hideDetails, lang)
-                            : t(UI_TEXT.actions.viewChecklist, lang)}
-                        </span>
-                        {isOpen ? (
-                          <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
-
-                      <ExternalPortalButton
-                        url={srv.officialPortalUrl}
-                        label={srv.officialPortalName}
-                        lang={lang}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => { window.location.hash = 'status'; }}
-                        className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-sm font-semibold text-[#0B1E3D] hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
-                      >
-                        {lang === 'en' ? 'Check Application Status' : 'ಅರ್ಜಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}
-                      </button>
-                    </div>
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-xs text-slate-500">
+                      {t(CATEGORY_LABELS[srv.category], lang)} · {t(srv.department, lang)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!user) {
+                          onOpenAuth?.('login');
+                          return;
+                        }
+                        void toggleSavedService(srv.id);
+                      }}
+                      aria-label={isSaved ? 'Remove from saved services' : 'Save service'}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-[#0891B2]"
+                    >
+                      <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-[#0891B2] text-[#0891B2]' : ''}`} />
+                    </button>
                   </div>
 
-                  {isOpen && (
-                    <div className="mt-6 border-t border-slate-100 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                      <div className="lg:col-span-6 space-y-5">
-                        <ChecklistBox
-                          storageKey={`srv_${srv.id}`}
-                          items={srv.documents}
-                          lang={lang}
-                        />
+                  <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+                    {t(srv.name, lang)}
+                  </h2>
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    {t(srv.summary, lang)}
+                  </p>
+                  <p className="text-xs text-slate-500 pt-1">
+                    {t(srv.timeline, lang)} · {t(srv.feeEstimate, lang)}
+                  </p>
+                </div>
 
-                        <div className="space-y-2">
-                          <h3 className="text-sm font-semibold text-[#0B1E3D]">
-                            {t(UI_TEXT.labels.eligibility, lang)}
-                          </h3>
-                          <ul className="space-y-1.5 text-sm text-slate-600 list-disc pl-5">
-                            {srv.eligibility.map((item, idx) => (
-                              <li key={idx}>{t(item, lang)}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
+                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openService(srv.id)}
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#16325C] whitespace-nowrap"
+                  >
+                    {t(UI_TEXT.actions.viewChecklist, lang)}
+                  </button>
 
-                      <div className="lg:col-span-6 space-y-5">
-                        <div className="space-y-2">
-                          <h3 className="text-sm font-semibold text-[#0B1E3D]">
-                            {t(UI_TEXT.labels.applicationSteps, lang)}
-                          </h3>
-                          <ol className="space-y-2 text-sm text-slate-700">
-                            {srv.steps.map((step, idx) => (
-                              <li key={idx} className="flex items-start gap-2.5">
-                                <span className="font-mono text-xs font-semibold text-[#0891B2] mt-0.5 tabular-nums">
-                                  0{idx + 1}.
-                                </span>
-                                <span>{t(step, lang)}</span>
-                              </li>
-                            ))}
-                          </ol>
-                        </div>
-
-                        <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 space-y-2">
-                          <h3 className="text-sm font-semibold text-[#0B1E3D]">
-                            {t(UI_TEXT.labels.commonRejections, lang)}
-                          </h3>
-                          <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 list-disc pl-4">
-                            {srv.commonRejections.map((rej, idx) => (
-                              <li key={idx}>{t(rej, lang)}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  <ExternalPortalButton
+                    url={srv.officialPortalUrl}
+                    label={srv.officialPortalName}
+                    lang={lang}
+                    variant="secondary"
+                  />
                 </div>
               </article>
             );

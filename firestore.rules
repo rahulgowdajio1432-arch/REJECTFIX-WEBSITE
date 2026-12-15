@@ -1,0 +1,118 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'citizenCode',
+          'fullName',
+          'email',
+          'preferredLang',
+          'preferredDistrict',
+          'savedServiceIds',
+          'recentItemKeys',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'citizenCode',
+          'fullName',
+          'email',
+          'preferredLang',
+          'preferredDistrict',
+          'savedServiceIds',
+          'recentItemKeys',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.citizenCode is string
+        && data.citizenCode.size() >= 10
+        && data.citizenCode.size() <= 20
+        && data.citizenCode.matches('^RFX-KA-[A-Z0-9]{6,10}$')
+        && isValidString(data.fullName, 2, 80)
+        && isValidString(data.email, 5, 120)
+        && data.preferredLang in ['en', 'kn']
+        && data.preferredDistrict is string
+        && data.preferredDistrict.size() <= 60
+        && isValidStringList(data.savedServiceIds, 25, 80)
+        && isValidStringList(data.recentItemKeys, 15, 100)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Private User Profile & Dashboard State (/users/{userId})
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().citizenCode == existing().citizenCode
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'preferredLang', 'preferredDistrict', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['savedServiceIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['recentItemKeys', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+  }
+}

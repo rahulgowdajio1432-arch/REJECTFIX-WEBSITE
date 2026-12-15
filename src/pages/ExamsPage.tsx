@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChecklistBox } from '../components/ChecklistBox';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { useAuth } from '../context/AuthContext';
 import { EXAMS_DATA } from '../data/exams';
 import { UI_TEXT, t } from '../i18n/translations';
 import { ExamCategory, Language } from '../types';
@@ -9,6 +11,7 @@ import { ExamCategory, Language } from '../types';
 interface ExamsPageProps {
   lang: Language;
   highlightId?: string | null;
+  onSelectExam?: (id: string | null) => void;
 }
 
 const CATEGORIES: Array<'all' | ExamCategory> = ['all', 'karnataka', 'central', 'banking', 'railway'];
@@ -21,15 +24,44 @@ const CATEGORY_LABELS: Record<'all' | ExamCategory, { en: string; kn: string }> 
   railway: { en: 'Railway (RRB)', kn: 'ರೈಲ್ವೆ (RRB)' },
 };
 
-export function ExamsPage({ lang, highlightId }: ExamsPageProps) {
+export function ExamsPage({ lang, highlightId, onSelectExam }: ExamsPageProps) {
+  const { user, recordRecentItem } = useAuth();
   const [category, setCategory] = useState<'all' | ExamCategory>('all');
+  const [focusedId, setFocusedId] = useState<string | null>(highlightId ?? null);
+
+  useEffect(() => {
+    setFocusedId(highlightId ?? null);
+  }, [highlightId]);
+
+  useEffect(() => {
+    if (focusedId && user) {
+      void recordRecentItem(`exam:${focusedId}`);
+    }
+  }, [focusedId, user, recordRecentItem]);
 
   const filtered = useMemo(() => {
+    if (focusedId) {
+      return EXAMS_DATA.filter((ex) => ex.id === focusedId);
+    }
     return EXAMS_DATA.filter((ex) => category === 'all' || ex.category === category);
-  }, [category]);
+  }, [category, focusedId]);
 
   return (
     <div className="space-y-6">
+      {focusedId && (
+        <button
+          type="button"
+          onClick={() => {
+            setFocusedId(null);
+            onSelectExam?.(null);
+          }}
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#0B1E3D] hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4 text-[#0891B2]" />
+          <span>{lang === 'en' ? 'View All Exams & Recruitment' : 'ಎಲ್ಲಾ ಪರೀಕ್ಷೆಗಳನ್ನು ನೋಡಿ'}</span>
+        </button>
+      )}
+
       <div className="space-y-2">
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1E3D]">
           {t(UI_TEXT.nav.exams, lang)}
@@ -47,32 +79,34 @@ export function ExamsPage({ lang, highlightId }: ExamsPageProps) {
 
       <DisclaimerBanner lang={lang} compact />
 
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
-        {CATEGORIES.map((cat) => {
-          const active = category === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setCategory(cat)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
-                active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
-              }`}
-            >
-              {t(CATEGORY_LABELS[cat], lang)}
-            </button>
-          );
-        })}
-      </div>
+      {!focusedId && (
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+          {CATEGORIES.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setCategory(cat)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                  active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
+                }`}
+              >
+                {t(CATEGORY_LABELS[cat], lang)}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="space-y-5">
         {filtered.map((exam) => (
           <article
             key={exam.id}
             className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
-              highlightId === exam.id ? 'border-[#0891B2]' : 'border-slate-200'
+              focusedId === exam.id ? 'border-[#0891B2]' : 'border-slate-200'
             }`}
           >
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -80,9 +114,18 @@ export function ExamsPage({ lang, highlightId }: ExamsPageProps) {
                 <p className="text-xs text-slate-500">
                   {t(exam.conductingBody, lang)} · {t(exam.frequency, lang)}
                 </p>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D]">
-                  {t(exam.name, lang)}
-                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFocusedId(exam.id);
+                    onSelectExam?.(exam.id);
+                  }}
+                  className="text-left"
+                >
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D] hover:text-[#0891B2]">
+                    {t(exam.name, lang)}
+                  </h2>
+                </button>
                 <p className="text-sm text-slate-600">{t(exam.eligibilitySummary, lang)}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">

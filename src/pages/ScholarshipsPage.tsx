@@ -1,7 +1,9 @@
-import { useMemo, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChecklistBox } from '../components/ChecklistBox';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { useAuth } from '../context/AuthContext';
 import { SCHOLARSHIPS_DATA } from '../data/scholarships';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language, ScholarshipCategory } from '../types';
@@ -9,6 +11,7 @@ import { Language, ScholarshipCategory } from '../types';
 interface ScholarshipsPageProps {
   lang: Language;
   highlightId?: string | null;
+  onSelectScholarship?: (id: string | null) => void;
 }
 
 const CATEGORIES: Array<'all' | ScholarshipCategory> = ['all', 'state', 'central', 'minority', 'special'];
@@ -21,15 +24,48 @@ const CATEGORY_LABELS: Record<'all' | ScholarshipCategory, { en: string; kn: str
   special: { en: 'Vidyasiri & Prize Money', kn: 'ವಿದ್ಯಾಸಿರಿ ಮತ್ತು ಪ್ರೋತ್ಸಾಹಧನ' },
 };
 
-export function ScholarshipsPage({ lang, highlightId }: ScholarshipsPageProps) {
+export function ScholarshipsPage({
+  lang,
+  highlightId,
+  onSelectScholarship,
+}: ScholarshipsPageProps) {
+  const { user, recordRecentItem } = useAuth();
   const [category, setCategory] = useState<'all' | ScholarshipCategory>('all');
+  const [focusedId, setFocusedId] = useState<string | null>(highlightId ?? null);
+
+  useEffect(() => {
+    setFocusedId(highlightId ?? null);
+  }, [highlightId]);
+
+  useEffect(() => {
+    if (focusedId && user) {
+      void recordRecentItem(`scholarship:${focusedId}`);
+    }
+  }, [focusedId, user, recordRecentItem]);
 
   const filtered = useMemo(() => {
+    if (focusedId) {
+      return SCHOLARSHIPS_DATA.filter((item) => item.id === focusedId);
+    }
     return SCHOLARSHIPS_DATA.filter((item) => category === 'all' || item.category === category);
-  }, [category]);
+  }, [category, focusedId]);
 
   return (
     <div className="space-y-6">
+      {focusedId && (
+        <button
+          type="button"
+          onClick={() => {
+            setFocusedId(null);
+            onSelectScholarship?.(null);
+          }}
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[#0B1E3D] hover:bg-slate-50"
+        >
+          <ArrowLeft className="h-4 w-4 text-[#0891B2]" />
+          <span>{lang === 'en' ? 'View All Scholarships' : 'ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳನ್ನು ನೋಡಿ'}</span>
+        </button>
+      )}
+
       <div className="space-y-2">
         <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1E3D]">
           {t(UI_TEXT.nav.scholarships, lang)}
@@ -47,32 +83,34 @@ export function ScholarshipsPage({ lang, highlightId }: ScholarshipsPageProps) {
 
       <DisclaimerBanner lang={lang} compact />
 
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
-        {CATEGORIES.map((cat) => {
-          const active = category === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => setCategory(cat)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
-                active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
-              }`}
-            >
-              {t(CATEGORY_LABELS[cat], lang)}
-            </button>
-          );
-        })}
-      </div>
+      {!focusedId && (
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+          {CATEGORIES.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setCategory(cat)}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                  active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
+                }`}
+              >
+                {t(CATEGORY_LABELS[cat], lang)}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="space-y-5">
         {filtered.map((item) => (
           <article
             key={item.id}
             className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
-              highlightId === item.id ? 'border-[#0891B2]' : 'border-slate-200'
+              focusedId === item.id ? 'border-[#0891B2]' : 'border-slate-200'
             }`}
           >
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -80,9 +118,18 @@ export function ScholarshipsPage({ lang, highlightId }: ScholarshipsPageProps) {
                 <p className="text-xs text-slate-500">
                   {t(item.provider, lang)} · {t(item.statusLabel, lang)}
                 </p>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D]">
-                  {t(item.name, lang)}
-                </h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFocusedId(item.id);
+                    onSelectScholarship?.(item.id);
+                  }}
+                  className="text-left hover:text-[#0891B2] transition-colors"
+                >
+                  <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D] hover:text-[#0891B2]">
+                    {t(item.name, lang)}
+                  </h2>
+                </button>
                 <p className="text-sm font-medium text-[#0891B2]">
                   {t(item.amountOrBenefit, lang)}
                 </p>
