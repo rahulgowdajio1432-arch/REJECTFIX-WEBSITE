@@ -1,5 +1,5 @@
 import { MapPin, Search } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
 import { KARNATAKA_DISTRICTS } from '../data/districts';
@@ -25,6 +25,10 @@ export function DistrictsPage({ lang, highlightId }: DistrictsPageProps) {
   const [search, setSearch] = useState('');
   const [division, setDivision] = useState<'all' | DivisionName>('all');
   const [selectedId, setSelectedId] = useState<string | null>(highlightId ?? null);
+
+  useEffect(() => {
+    setSelectedId(highlightId ?? null);
+  }, [highlightId]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

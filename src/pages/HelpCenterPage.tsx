@@ -4,6 +4,7 @@ import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { HELP_FAQS, OFFICIAL_HELPLINES } from '../data/helpFaqs';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language } from '../types';
+import { detectSensitiveCitizenPii } from '../utils/security';
 
 interface HelpCenterPageProps {
   lang: Language;
@@ -45,14 +46,12 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
       return;
     }
 
-    // Actively block Aadhaar (12 digits) or PAN (ABCDE1234F) patterns for citizen safety
-    const aadhaarLike = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/;
-    const panLike = /\b[A-Z]{5}\d{4}[A-Z]\b/i;
-    if (aadhaarLike.test(trimmed) || panLike.test(trimmed)) {
+    // Actively block Aadhaar, PAN, OTP, bank/IFSC, or phone number patterns across fields
+    if (detectSensitiveCitizenPii(trimmed) || detectSensitiveCitizenPii(district.trim())) {
       setFormError(
         lang === 'en'
-          ? 'Safety block: Do NOT enter 12-digit Aadhaar numbers or PAN numbers here. Remove sensitive numbers before continuing.'
-          : 'ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ: ಇಲ್ಲಿ ಆಧಾರ್ ಅಥವಾ ಪ್ಯಾನ್ ಸಂಖ್ಯೆಗಳನ್ನು ನಮೂದಿಸಬೇಡಿ. ದಯವಿಟ್ಟು ಅವುಗಳನ್ನು ಅಳಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
+          ? 'Safety block: Do NOT enter Aadhaar, PAN, phone numbers, bank/IFSC, or OTPs here. Remove sensitive numbers before continuing.'
+          : 'ಸುರಕ್ಷತಾ ಎಚ್ಚರಿಕೆ: ಇಲ್ಲಿ ಆಧಾರ್, ಪ್ಯಾನ್, ಫೋನ್ ಸಂಖ್ಯೆ, ಬ್ಯಾಂಕ್/IFSC ಅಥವಾ OTP ನಮೂದಿಸಬೇಡಿ. ದಯವಿಟ್ಟು ಅವುಗಳನ್ನು ಅಳಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.'
       );
       return;
     }
@@ -219,6 +218,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
                   type="text"
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
+                  maxLength={60}
                   placeholder={lang === 'en' ? 'e.g., Mysuru, Belagavi' : 'ಉದಾ: ಮೈಸೂರು, ಬೆಳಗಾವಿ'}
                   className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                 />
@@ -226,14 +226,20 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
             </div>
 
             <div>
-              <label htmlFor="help-msg" className="block text-xs font-semibold text-slate-700 mb-1.5">
-                {lang === 'en' ? 'General Rejection Remark or Question (No Personal IDs)' : 'ಸಾಮಾನ್ಯ ತಿರಸ್ಕಾರ ಷರಾ ಅಥವಾ ಪ್ರಶ್ನೆ (ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆ ಬೇಡ)'}
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label htmlFor="help-msg" className="block text-xs font-semibold text-slate-700">
+                  {lang === 'en' ? 'General Rejection Remark or Question (No Personal IDs)' : 'ಸಾಮಾನ್ಯ ತಿರಸ್ಕಾರ ಷರಾ ಅಥವಾ ಪ್ರಶ್ನೆ (ವೈಯಕ್ತಿಕ ಸಂಖ್ಯೆ ಬೇಡ)'}
+                </label>
+                <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                  {message.length}/600
+                </span>
+              </div>
               <textarea
                 id="help-msg"
                 rows={3}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                maxLength={600}
                 placeholder={
                   lang === 'en'
                     ? 'Example: What documents are needed if my BBMP e-Khata draft shows wrong built-up area?'

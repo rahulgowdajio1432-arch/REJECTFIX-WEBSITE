@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rahulgowdajio1432-arch.github.io/REJECTFIX-WEBSITE/sitemap.xml

@@ -6,12 +6,13 @@ import { ExternalPortalButton } from '../components/ExternalPortalButton';
 import { useAuth } from '../context/AuthContext';
 import { SCHOLARSHIPS_DATA } from '../data/scholarships';
 import { UI_TEXT, t } from '../i18n/translations';
-import { Language, ScholarshipCategory } from '../types';
+import { Language, PageId, ScholarshipCategory } from '../types';
 
 interface ScholarshipsPageProps {
   lang: Language;
   highlightId?: string | null;
   onSelectScholarship?: (id: string | null) => void;
+  onNavigate?: (page: PageId, targetId?: string) => void;
 }
 
 const CATEGORIES: Array<'all' | ScholarshipCategory> = ['all', 'state', 'central', 'minority', 'special'];
@@ -28,6 +29,7 @@ export function ScholarshipsPage({
   lang,
   highlightId,
   onSelectScholarship,
+  onNavigate,
 }: ScholarshipsPageProps) {
   const { user, recordRecentItem } = useAuth();
   const [category, setCategory] = useState<'all' | ScholarshipCategory>('all');
@@ -142,7 +144,13 @@ export function ScholarshipsPage({
                 />
                 <button
                   type="button"
-                  onClick={() => { window.location.hash = 'status'; }}
+                  onClick={() => {
+                    if (onNavigate) {
+                      onNavigate('status');
+                    } else {
+                      window.location.hash = 'status';
+                    }
+                  }}
                   className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B1E3D] text-center hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                 >
                   {lang === 'en' ? 'Check Application Status' : 'ಅರ್ಜಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}

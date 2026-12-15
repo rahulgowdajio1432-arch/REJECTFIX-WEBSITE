@@ -2,6 +2,7 @@ import { Check, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { UI_TEXT, t } from '../i18n/translations';
 import { BiText, Language } from '../types';
+import { parseChecklistStorage } from '../utils/security';
 
 interface ChecklistBoxProps {
   storageKey: string;
@@ -14,8 +15,7 @@ export function ChecklistBox({ storageKey, items, lang, title }: ChecklistBoxPro
   const fullKey = `rejectfix_chk_${storageKey}`;
   const [checked, setChecked] = useState<Record<number, boolean>>(() => {
     try {
-      const saved = localStorage.getItem(fullKey);
-      return saved ? JSON.parse(saved) : {};
+      return parseChecklistStorage(localStorage.getItem(fullKey));
     } catch {
       return {};
     }

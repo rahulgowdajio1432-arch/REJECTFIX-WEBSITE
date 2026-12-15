@@ -1,17 +1,18 @@
 import { AlertTriangle, FileCheck2, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import deskChecklistImg from '../assets/images/document_checklist_desk_1797344876404.jpg';
+import deskChecklistImg from '../assets/images/document_checklist_desk_1797344876404.webp';
 import { ChecklistBox } from '../components/ChecklistBox';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
 import { useAuth } from '../context/AuthContext';
 import { REJECTION_GUIDES } from '../data/rejections';
 import { UI_TEXT, t } from '../i18n/translations';
-import { Language } from '../types';
+import { Language, PageId } from '../types';
 
 interface RejectionHelpPageProps {
   lang: Language;
   highlightId?: string | null;
+  onNavigate?: (page: PageId, targetId?: string) => void;
 }
 
 type RejectionCat = 'all' | 'certificates' | 'scholarships' | 'property' | 'exams';
@@ -24,7 +25,7 @@ const CAT_LABELS: Record<RejectionCat, { en: string; kn: string }> = {
   exams: { en: 'Exams', kn: 'ಪರೀಕ್ಷೆಗಳು' },
 };
 
-export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps) {
+export function RejectionHelpPage({ lang, highlightId, onNavigate }: RejectionHelpPageProps) {
   const { user, recordRecentItem } = useAuth();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<RejectionCat>('all');
@@ -137,9 +138,6 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
           {filtered.map((guide) => (
             <article
               key={guide.id}
-              onClick={() => {
-                if (user) void recordRecentItem(`rejection:${guide.id}`);
-              }}
               className={`rounded-xl border bg-white p-4 sm:p-6 space-y-5 ${
                 highlightId === guide.id ? 'border-[#0891B2]' : 'border-slate-200'
               }`}
@@ -149,12 +147,18 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                   <p className="text-xs text-slate-500">
                     {t(CAT_LABELS[guide.category], lang)} · {t(guide.departmentContext, lang)}
                   </p>
-                  <div className="flex items-start gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (user) void recordRecentItem(`rejection:${guide.id}`);
+                    }}
+                    className="flex items-start gap-2.5 text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                  >
                     <AlertTriangle className="mt-1 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
-                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D]">
+                    <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D] hover:text-[#0891B2]">
                       {t(guide.remarkTitle, lang)}
                     </h2>
-                  </div>
+                  </button>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full md:w-auto">
                   <ExternalPortalButton
@@ -165,7 +169,14 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                   />
                   <button
                     type="button"
-                    onClick={() => { window.location.hash = 'status'; }}
+                    onClick={() => {
+                      if (onNavigate) {
+                        onNavigate('status');
+                      } else {
+                        window.location.hash = 'status';
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    }}
                     className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B1E3D] text-center hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                   >
                     {lang === 'en' ? 'Check Application Status' : 'ಅರ್ಜಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}

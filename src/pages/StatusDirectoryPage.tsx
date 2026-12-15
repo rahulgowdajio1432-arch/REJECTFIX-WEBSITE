@@ -4,6 +4,7 @@ import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { STATUS_PORTALS } from '../data/statusPortals';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language } from '../types';
+import { isSafeExternalUrl } from '../utils/security';
 
 interface StatusDirectoryPageProps {
   lang: Language;
@@ -124,15 +125,17 @@ export function StatusDirectoryPage({ lang }: StatusDirectoryPageProps) {
               </div>
 
               <div className="pt-2 border-t border-slate-100">
-                <a
-                  href={portal.officialStatusUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] w-full sm:w-auto max-w-full items-center justify-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs sm:text-sm font-medium text-white text-center transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
-                >
-                  <span className="min-w-0 break-words leading-snug">{t(UI_TEXT.actions.checkStatusOfficial, lang)}</span>
-                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
+                {isSafeExternalUrl(portal.officialStatusUrl) && (
+                  <a
+                    href={portal.officialStatusUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto max-w-full items-center justify-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs sm:text-sm font-medium text-white text-center transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                  >
+                    <span className="min-w-0 break-words leading-snug">{t(UI_TEXT.actions.checkStatusOfficial, lang)}</span>
+                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </article>
           ))}

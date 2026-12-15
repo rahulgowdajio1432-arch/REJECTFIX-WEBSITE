@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { GOVT_SERVICES } from '../data/services';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language, ServiceCategory } from '../types';
+import { isSafeExternalUrl } from '../utils/security';
 
 interface ServicesPageProps {
   lang: Language;
@@ -146,7 +147,7 @@ export function ServicesPage({
               label={`${t(UI_TEXT.actions.openOfficialPortal, lang)} (${activeService.officialPortalName})`}
               lang={lang}
             />
-            {activeService.statusCheckUrl && (
+            {activeService.statusCheckUrl && isSafeExternalUrl(activeService.statusCheckUrl) && (
               <a
                 href={activeService.statusCheckUrl}
                 target="_blank"

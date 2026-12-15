@@ -86,6 +86,8 @@ export function Layout({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
+  const mobileDrawerRef = useRef<HTMLElement | null>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -96,23 +98,71 @@ export function Layout({
         setProfileMenuOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && profileMenuOpen) {
+        setProfileMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
+    const drawerEl = mobileDrawerRef.current;
+    const focusFirst = window.setTimeout(() => {
+      if (!drawerEl) return;
+      const focusables = drawerEl.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length > 0) focusables[0].focus();
+    }, 10);
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        mobileMenuTriggerRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && drawerEl) {
+        const focusables = Array.from(
+          drawerEl.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.clearTimeout(focusFirst);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileMenuOpen]);
+
+  const closeMobileMenu = () => {
+    setMobileMenuOpen(false);
+    window.setTimeout(() => mobileMenuTriggerRef.current?.focus(), 10);
+  };
 
   const handleSelectPage = (page: PageId) => {
     onNavigate(page);
@@ -160,16 +210,19 @@ export function Layout({
           {/* Left: Mobile Drawer Button + Brand Logo */}
           <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
             <button
+              ref={mobileMenuTriggerRef}
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="flex h-10 w-10 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-200 text-[#0B1E3D] hover:bg-slate-50 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] shrink-0"
+              aria-expanded={mobileMenuOpen}
+              aria-label={lang === 'en' ? 'Open navigation menu' : 'ನ್ಯಾವಿಗೇಷನ್ ಮೆನು ತೆರೆಯಿರಿ'}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-[#0B1E3D] hover:bg-slate-50 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] shrink-0"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => handleSelectPage('home')}
+              aria-label={lang === 'en' ? 'Go to ARJIMITRA Home' : 'ಅರ್ಜಿಮಿತ್ರ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ'}
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded-lg min-h-[40px] flex items-center"
             >
               <BrandLogo darkText />
@@ -219,6 +272,7 @@ export function Layout({
                   onClick={() => setProfileMenuOpen((prev) => !prev)}
                   aria-expanded={profileMenuOpen}
                   aria-haspopup="menu"
+                  aria-label={lang === 'en' ? 'Open user account menu' : 'ಬಳಕೆದಾರ ಖಾತೆ ಮೆನು ತೆರೆಯಿರಿ'}
                   className="inline-flex min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-200 bg-[#0B1E3D] px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06B6D4] text-[11px] font-bold text-[#0B1E3D]">
@@ -248,18 +302,18 @@ export function Layout({
                         type="button"
                         role="menuitem"
                         onClick={() => handleSelectPage('dashboard')}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0B1E3D]"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0B1E3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                       >
-                        <LayoutDashboard className="h-4 w-4 text-[#0891B2]" />
+                        <LayoutDashboard className="h-4 w-4 text-[#0891B2]" aria-hidden="true" />
                         <span>{t(UI_TEXT.nav.dashboard, lang)}</span>
                       </button>
                       <button
                         type="button"
                         role="menuitem"
                         onClick={() => handleSelectPage('dashboard')}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0B1E3D]"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0B1E3D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                       >
-                        <Settings className="h-4 w-4 text-slate-500" />
+                        <Settings className="h-4 w-4 text-slate-500" aria-hidden="true" />
                         <span>{lang === 'en' ? 'Account Settings' : 'ಖಾತೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳು'}</span>
                       </button>
                       <button
@@ -269,9 +323,9 @@ export function Layout({
                           setProfileMenuOpen(false);
                           void logout();
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                       >
-                        <LogOut className="h-4 w-4" />
+                        <LogOut className="h-4 w-4" aria-hidden="true" />
                         <span>{t(UI_TEXT.actions.logout, lang)}</span>
                       </button>
                     </div>
@@ -339,24 +393,35 @@ export function Layout({
 
         {/* Mobile Slide-Over Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile Navigation">
+          <div
+            className="fixed inset-0 z-50 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-nav-title"
+          >
             <div
               className="fixed inset-0 bg-[#0B1E3D]/60 backdrop-blur-xs"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeMobileMenu}
             />
-            <aside className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[#0B1E3D] text-white shadow-xl">
+            <aside
+              ref={mobileDrawerRef}
+              className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-[#0B1E3D] text-white shadow-xl"
+            >
               <div className="flex h-16 items-center justify-between px-4 border-b border-white/10">
+                <h2 id="mobile-nav-title" className="sr-only">
+                  {lang === 'en' ? 'Mobile Navigation Menu' : 'ಮೊಬೈಲ್ ನ್ಯಾವಿಗೇಷನ್ ಮೆನು'}
+                </h2>
                 <BrandLogo darkText={false} />
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+                  onClick={closeMobileMenu}
+                  aria-label={lang === 'en' ? 'Close navigation menu' : 'ನ್ಯಾವಿಗೇಷನ್ ಮೆನು ಮುಚ್ಚಿ'}
+                  className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4]"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
-              <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+              <nav aria-label="Mobile Navigation Links" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
                 {renderNavSection(UI_TEXT.navGroups.primary, PRIMARY_NAV)}
                 {renderNavSection(UI_TEXT.navGroups.support, SUPPORT_NAV)}
                 <div className="space-y-1">
@@ -366,13 +431,14 @@ export function Layout({
                   <button
                     type="button"
                     onClick={() => handleSelectPage('dashboard')}
-                    className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium ${
+                    aria-current={activePage === 'dashboard' ? 'page' : undefined}
+                    className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] ${
                       activePage === 'dashboard'
                         ? 'bg-[#0891B2] text-white'
                         : 'text-slate-200 hover:bg-white/10'
                     }`}
                   >
-                    <UserIcon className="h-4 w-4 shrink-0" />
+                    <UserIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>{t(UI_TEXT.nav.dashboard, lang)}</span>
                   </button>
                   {!user ? (
@@ -382,9 +448,9 @@ export function Layout({
                         setMobileMenuOpen(false);
                         onOpenAuth('login');
                       }}
-                      className="flex min-h-[44px] w-full items-center gap-3 rounded-lg bg-[#0891B2]/20 border border-cyan-400/30 px-3 py-2 text-left text-sm font-semibold text-cyan-200 hover:bg-[#0891B2]/30"
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-lg bg-[#0891B2]/20 border border-cyan-400/30 px-3 py-2 text-left text-sm font-semibold text-cyan-200 hover:bg-[#0891B2]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4]"
                     >
-                      <LogIn className="h-4 w-4 shrink-0" />
+                      <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{t(UI_TEXT.actions.loginRegister, lang)}</span>
                     </button>
                   ) : (
@@ -394,9 +460,9 @@ export function Layout({
                         setMobileMenuOpen(false);
                         void logout();
                       }}
-                      className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-300 hover:bg-white/10"
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                     >
-                      <LogOut className="h-4 w-4 shrink-0" />
+                      <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>{t(UI_TEXT.actions.logout, lang)}</span>
                     </button>
                   )}
@@ -436,28 +502,28 @@ export function Layout({
                 <button
                   type="button"
                   onClick={() => handleSelectPage('about')}
-                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
                 >
                   {t(UI_TEXT.nav.about, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSelectPage('privacy')}
-                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
                 >
                   {t(UI_TEXT.nav.privacy, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSelectPage('terms')}
-                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
                 >
                   {t(UI_TEXT.nav.terms, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSelectPage('help')}
-                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
                 >
                   {t(UI_TEXT.nav.help, lang)}
                 </button>

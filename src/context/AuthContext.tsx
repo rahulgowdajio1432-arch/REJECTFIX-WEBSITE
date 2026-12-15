@@ -1,9 +1,12 @@
 import {
+  EmailAuthProvider,
   User,
   browserLocalPersistence,
   browserSessionPersistence,
   createUserWithEmailAndPassword,
+  deleteUser,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
   setPersistence,
@@ -13,6 +16,7 @@ import {
 } from 'firebase/auth';
 import {
   doc,
+  deleteDoc,
   getDoc,
   serverTimestamp,
   setDoc,
@@ -24,6 +28,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -31,9 +36,10 @@ import {
   OperationType,
   auth,
   db,
-  handleFirestoreError,
+  logSafeFirestoreError,
 } from '../lib/firebase';
 import { Language } from '../types';
+import { generateCitizenCode } from '../utils/security';
 
 export interface CitizenProfile {
   uid: string;
@@ -46,11 +52,21 @@ export interface CitizenProfile {
   recentItemKeys: string[];
 }
 
+export type SyncNoticeType = 'unverified' | 'sync-error' | null;
+
 interface AuthResult {
   ok: boolean;
   error?: string;
   needsEmailProviderSetup?: boolean;
   needsVerification?: boolean;
+  verificationNotice?: string;
+}
+
+export interface DeleteAccountResult {
+  ok: boolean;
+  error?: string;
+  requiresRecentLogin?: boolean;
+  partialFailure?: boolean;
 }
 
 interface AuthContextValue {
@@ -58,7 +74,9 @@ interface AuthContextValue {
   profile: CitizenProfile | null;
   authReady: boolean;
   profileLoading: boolean;
-  syncNotice: string | null;
+  syncNotice: SyncNoticeType;
+  syncErrorMessage: string | null;
+  clearSyncError: () => void;
   isGuestMode: boolean;
   enterGuestMode: () => void;
   loginWithEmail: (
@@ -75,65 +93,95 @@ interface AuthContextValue {
   ) => Promise<AuthResult>;
   sendPasswordReset: (email: string) => Promise<AuthResult>;
   resendVerificationEmail: () => Promise<AuthResult>;
-  refreshAuthUser: () => Promise<void>;
+  refreshAuthUser: () => Promise<AuthResult>;
   logout: () => Promise<void>;
-  toggleSavedService: (serviceId: string) => Promise<void>;
+  deleteCitizenAccount: (password: string) => Promise<DeleteAccountResult>;
+  toggleSavedService: (serviceId: string) => Promise<boolean>;
   recordRecentItem: (itemKey: string) => Promise<void>;
   updateProfileSettings: (updates: {
     fullName?: string;
     preferredLang?: Language;
     preferredDistrict?: string;
-  }) => Promise<void>;
+  }) => Promise<{ ok: boolean; error?: string }>;
   projectId: string;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function generateCitizenCode(uid: string): string {
-  let hash = 2166136261;
-  for (let i = 0; i < uid.length; i++) {
-    hash ^= uid.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  const alnum = Math.abs(hash).toString(36).toUpperCase().padStart(6, '0').slice(0, 8);
-  const suffix = uid
-    .replace(/[^a-zA-Z0-9]/g, '')
-    .toUpperCase()
-    .slice(0, 2)
-    .padEnd(2, 'X');
-  return `RFX-KA-${alnum}${suffix}`.slice(0, 17);
-}
+export { generateCitizenCode };
 
-function formatAuthError(err: unknown): { message: string; isProviderDisabled: boolean } {
+function formatAuthError(err: unknown): {
+  code: string;
+  message: string;
+  isProviderDisabled: boolean;
+} {
   const code =
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code?: unknown }).code)
       : '';
-  const msg = err instanceof Error ? err.message : String(err);
 
   if (code === 'auth/operation-not-allowed') {
     return {
+      code,
       isProviderDisabled: true,
       message:
         'Email/Password sign-in is not yet enabled in the Firebase Console for this project. Enable Email/Password under Authentication → Sign-in method, or continue with Guest Access.',
     };
   }
-  if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-    return { isProviderDisabled: false, message: 'Invalid email address or password.' };
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
+    return { code, isProviderDisabled: false, message: 'Invalid email address or password.' };
   }
   if (code === 'auth/email-already-in-use') {
-    return { isProviderDisabled: false, message: 'An account with this email already exists. Please log in instead.' };
+    return {
+      code,
+      isProviderDisabled: false,
+      message: 'An account with this email already exists. Please log in instead.',
+    };
   }
   if (code === 'auth/weak-password') {
-    return { isProviderDisabled: false, message: 'Password must be at least 6 characters.' };
+    return {
+      code,
+      isProviderDisabled: false,
+      message: 'Password must be at least 6 characters.',
+    };
   }
   if (code === 'auth/invalid-email') {
-    return { isProviderDisabled: false, message: 'Please enter a valid email address.' };
+    return {
+      code,
+      isProviderDisabled: false,
+      message: 'Please enter a valid email address.',
+    };
   }
   if (code === 'auth/too-many-requests') {
-    return { isProviderDisabled: false, message: 'Too many attempts. Please wait a moment and try again.' };
+    return {
+      code,
+      isProviderDisabled: false,
+      message: 'Too many attempts. Please wait a moment and try again.',
+    };
   }
-  return { isProviderDisabled: false, message: msg };
+  if (code === 'auth/requires-recent-login') {
+    return {
+      code,
+      isProviderDisabled: false,
+      message: 'For your security, please re-enter your current password to confirm deletion.',
+    };
+  }
+  if (code === 'auth/network-request-failed') {
+    return {
+      code,
+      isProviderDisabled: false,
+      message: 'Network error. Check your internet connection and try again.',
+    };
+  }
+  return {
+    code,
+    isProviderDisabled: false,
+    message: 'Authentication could not be completed. Please try again.',
+  };
 }
 
 export function AuthProvider({
@@ -149,18 +197,40 @@ export function AuthProvider({
   const [profile, setProfile] = useState<CitizenProfile | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [profileLoading, setProfileLoading] = useState(false);
-  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [syncNotice, setSyncNotice] = useState<SyncNoticeType>(null);
+  const [syncErrorMessage, setSyncErrorMessage] = useState<string | null>(null);
   const [isGuestMode, setIsGuestMode] = useState(false);
 
+  const langRef = useRef<Language>(currentLang);
+  const onSyncLangRef = useRef(onSyncLang);
+  const profileRef = useRef<CitizenProfile | null>(null);
+
+  useEffect(() => {
+    langRef.current = currentLang;
+  }, [currentLang]);
+
+  useEffect(() => {
+    onSyncLangRef.current = onSyncLang;
+  }, [onSyncLang]);
+
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
+
+  const clearSyncError = useCallback(() => {
+    setSyncErrorMessage(null);
+    setSyncNotice((prev) => (prev === 'sync-error' ? null : prev));
+  }, []);
+
   const loadOrCreateProfile = useCallback(
-    async (firebaseUser: User, preferredLangFallback: Language) => {
+    async (firebaseUser: User, preferredLangFallback: Language, syncUiLang: boolean) => {
       const uid = firebaseUser.uid;
       const fallbackProfile: CitizenProfile = {
         uid,
         citizenCode: generateCitizenCode(uid),
         fullName:
-          firebaseUser.displayName?.trim() ||
-          firebaseUser.email?.split('@')[0] ||
+          firebaseUser.displayName?.trim().slice(0, 80) ||
+          firebaseUser.email?.split('@')[0]?.slice(0, 80) ||
           'Karnataka Citizen',
         email: firebaseUser.email || '',
         preferredLang: preferredLangFallback,
@@ -172,12 +242,13 @@ export function AuthProvider({
       if (!firebaseUser.emailVerified) {
         setProfile(fallbackProfile);
         setSyncNotice('unverified');
+        setSyncErrorMessage(null);
         return;
       }
 
       setSyncNotice(null);
+      setSyncErrorMessage(null);
       setProfileLoading(true);
-      const userPath = `users/${uid}`;
       const docRef = doc(db, 'users', uid);
 
       try {
@@ -199,24 +270,37 @@ export function AuthProvider({
               : [],
           };
           setProfile(loaded);
-          onSyncLang(loaded.preferredLang);
+          if (syncUiLang) {
+            onSyncLangRef.current(loaded.preferredLang);
+          }
         } else {
+          const safeName =
+            fallbackProfile.fullName.length >= 2
+              ? fallbackProfile.fullName
+              : 'Karnataka Citizen';
           const newDoc = {
             ...fallbackProfile,
+            fullName: safeName,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           };
           await setDoc(docRef, newDoc);
-          setProfile(fallbackProfile);
+          setProfile({ ...fallbackProfile, fullName: safeName });
         }
       } catch (err) {
+        logSafeFirestoreError(err, OperationType.GET, 'users');
         setProfile(fallbackProfile);
-        handleFirestoreError(err, OperationType.GET, userPath);
+        setSyncNotice('sync-error');
+        setSyncErrorMessage(
+          langRef.current === 'en'
+            ? 'Could not sync your cloud profile right now. Offline/local view is active.'
+            : 'ನಿಮ್ಮ ಕ್ಲೌಡ್ ಪ್ರೊಫೈಲ್ ಅನ್ನು ಸಿಂಕ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ಥಳೀಯ ವೀಕ್ಷಣೆ ಸಕ್ರಿಯವಾಗಿದೆ.'
+        );
       } finally {
         setProfileLoading(false);
       }
     },
-    [onSyncLang]
+    []
   );
 
   useEffect(() => {
@@ -225,16 +309,15 @@ export function AuthProvider({
       setAuthReady(true);
       if (firebaseUser) {
         setIsGuestMode(false);
-        void loadOrCreateProfile(firebaseUser, currentLang).catch(() => {
-          // Error logged via handleFirestoreError; fallback profile remains active
-        });
+        void loadOrCreateProfile(firebaseUser, langRef.current, true);
       } else {
         setProfile(null);
         setSyncNotice(null);
+        setSyncErrorMessage(null);
       }
     });
     return unsub;
-  }, [loadOrCreateProfile, currentLang]);
+  }, [loadOrCreateProfile]);
 
   const enterGuestMode = () => {
     setIsGuestMode(true);
@@ -280,15 +363,27 @@ export function AuthProvider({
       await applyPersistence(rememberMe);
       const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
       await updateProfile(cred.user, { displayName: fullName.trim().slice(0, 80) });
+
+      let verificationNotice: string | undefined;
       try {
         await sendEmailVerification(cred.user);
-      } catch {
-        // Verification email best effort
+        verificationNotice =
+          preferredLang === 'en'
+            ? 'Account created! A verification email has been sent to your inbox.'
+            : 'ಖಾತೆ ರಚಿಸಲಾಗಿದೆ! ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ದೃಢೀಕರಣ ಲಿಂಕ್ ಕಳುಹಿಸಲಾಗಿದೆ.';
+      } catch (verifyErr) {
+        const parsedVerify = formatAuthError(verifyErr);
+        verificationNotice =
+          preferredLang === 'en'
+            ? `Account created, but verification email could not be sent yet (${parsedVerify.message}). You can resend it from your Dashboard.`
+            : 'ಖಾತೆ ರಚಿಸಲಾಗಿದೆ, ಆದರೆ ದೃಢೀಕರಣ ಇಮೇಲ್ ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಿಂದ ಮರು ಕಳುಹಿಸಬಹುದು.';
       }
-      await loadOrCreateProfile(cred.user, preferredLang);
+
+      await loadOrCreateProfile(cred.user, preferredLang, false);
       return {
         ok: true,
         needsVerification: !cred.user.emailVerified,
+        verificationNotice,
       };
     } catch (err) {
       const parsed = formatAuthError(err);
@@ -327,97 +422,234 @@ export function AuthProvider({
     }
   };
 
-  const refreshAuthUser = async () => {
-    if (!auth.currentUser) return;
-    await auth.currentUser.reload();
-    const refreshed = auth.currentUser;
-    setUser(refreshed);
-    await loadOrCreateProfile(refreshed, currentLang);
+  const refreshAuthUser = async (): Promise<AuthResult> => {
+    if (!auth.currentUser) {
+      return { ok: false, error: 'No active signed-in user.' };
+    }
+    try {
+      await auth.currentUser.reload();
+      const refreshed = auth.currentUser;
+      setUser(refreshed);
+      await loadOrCreateProfile(refreshed, langRef.current, false);
+      return {
+        ok: true,
+        needsVerification: !refreshed.emailVerified,
+      };
+    } catch (err) {
+      const parsed = formatAuthError(err);
+      return { ok: false, error: parsed.message };
+    }
   };
 
   const logout = async () => {
-    await signOut(auth);
-    setProfile(null);
-    setSyncNotice(null);
+    try {
+      await signOut(auth);
+    } finally {
+      setProfile(null);
+      setSyncNotice(null);
+      setSyncErrorMessage(null);
+    }
   };
 
-  const toggleSavedService = async (serviceId: string) => {
-    if (!user || !profile) return;
-    const exists = profile.savedServiceIds.includes(serviceId);
+  const deleteCitizenAccount = async (password: string): Promise<DeleteAccountResult> => {
+    const currentUser = auth.currentUser;
+    if (!currentUser) {
+      return {
+        ok: false,
+        error:
+          langRef.current === 'en'
+            ? 'You are not signed in.'
+            : 'ನೀವು ಲಾಗಿನ್ ಆಗಿಲ್ಲ.',
+      };
+    }
+
+    if (!currentUser.email || !password) {
+      return {
+        ok: false,
+        requiresRecentLogin: true,
+        error:
+          langRef.current === 'en'
+            ? 'Please enter your current password to confirm account deletion.'
+            : 'ಖಾತೆ ಅಳಿಸುವಿಕೆಯನ್ನು ದೃಢೀಕರಿಸಲು ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.',
+      };
+    }
+
+    // Step 1: Reauthenticate BEFORE deleting any cloud data so stale sessions fail safely without partial deletion.
+    try {
+      const credential = EmailAuthProvider.credential(currentUser.email, password);
+      await reauthenticateWithCredential(currentUser, credential);
+    } catch (err) {
+      const parsed = formatAuthError(err);
+      return {
+        ok: false,
+        requiresRecentLogin: parsed.code === 'auth/requires-recent-login',
+        error: parsed.message,
+      };
+    }
+
+    // Step 2: Delete Firestore user profile document while authenticated (if verified).
+    let firestoreDeleted = !currentUser.emailVerified;
+    if (currentUser.emailVerified) {
+      try {
+        await deleteDoc(doc(db, 'users', currentUser.uid));
+        firestoreDeleted = true;
+      } catch (err) {
+        logSafeFirestoreError(err, OperationType.DELETE, 'users');
+        return {
+          ok: false,
+          error:
+            langRef.current === 'en'
+              ? 'Could not delete your Cloud Firestore profile. Your account was NOT deleted—please check your connection and try again.'
+              : 'ನಿಮ್ಮ ಕ್ಲೌಡ್ ಪ್ರೊಫೈಲ್ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಖಾತೆಯನ್ನು ಅಳಿಸಲಾಗಿಲ್ಲ—ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+        };
+      }
+    }
+
+    // Step 3: Delete Firebase Authentication user record.
+    try {
+      await deleteUser(currentUser);
+    } catch (err) {
+      const parsed = formatAuthError(err);
+      return {
+        ok: false,
+        partialFailure: firestoreDeleted,
+        requiresRecentLogin: parsed.code === 'auth/requires-recent-login',
+        error: firestoreDeleted
+          ? langRef.current === 'en'
+            ? `Your saved cloud profile was removed, but your login account could not be removed yet (${parsed.message}). Please sign in again and retry deletion.`
+            : `ನಿಮ್ಮ ಉಳಿಸಿದ ಕ್ಲೌಡ್ ಪ್ರೊಫೈಲ್ ಅಳಿಸಲಾಗಿದೆ, ಆದರೆ ಲಾಗಿನ್ ಖಾತೆ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ (${parsed.message}). ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಆಗಿ ಅಳಿಸುವಿಕೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.`
+          : parsed.message,
+      };
+    }
+
+    // Step 4: Clear local session state only after both steps succeed.
+    setUser(null);
+    setProfile(null);
+    setSyncNotice(null);
+    setSyncErrorMessage(null);
+    setIsGuestMode(true);
+    return { ok: true };
+  };
+
+  const toggleSavedService = async (serviceId: string): Promise<boolean> => {
+    const currentProfile = profileRef.current;
+    if (!user || !currentProfile) return false;
+    const prevProfile = currentProfile;
+    const exists = currentProfile.savedServiceIds.includes(serviceId);
     const nextSaved = exists
-      ? profile.savedServiceIds.filter((id) => id !== serviceId)
-      : [serviceId, ...profile.savedServiceIds].slice(0, 25);
+      ? currentProfile.savedServiceIds.filter((id) => id !== serviceId)
+      : [serviceId, ...currentProfile.savedServiceIds].slice(0, 25);
 
-    setProfile({ ...profile, savedServiceIds: nextSaved });
-    if (!user.emailVerified) return;
+    setProfile({ ...currentProfile, savedServiceIds: nextSaved });
+    if (!user.emailVerified) return true;
 
-    const userPath = `users/${user.uid}`;
     try {
       await updateDoc(doc(db, 'users', user.uid), {
         savedServiceIds: nextSaved,
         updatedAt: serverTimestamp(),
       });
+      setSyncErrorMessage(null);
+      return true;
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, userPath);
+      logSafeFirestoreError(err, OperationType.UPDATE, 'users');
+      setProfile(prevProfile);
+      setSyncNotice('sync-error');
+      setSyncErrorMessage(
+        langRef.current === 'en'
+          ? 'Could not save service bookmark to cloud. Your previous saved list has been restored.'
+          : 'ಸೇವೆಯ ಬುಕ್‌ಮಾರ್ಕ್ ಅನ್ನು ಕ್ಲೌಡ್‌ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಹಿಂದಿನ ಪಟ್ಟಿಯನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.'
+      );
+      return false;
     }
   };
 
   const recordRecentItem = useCallback(
     async (itemKey: string) => {
-      if (!user || !profile) return;
-      if (profile.recentItemKeys[0] === itemKey) return;
+      const currentProfile = profileRef.current;
+      if (!user || !currentProfile) return;
+      if (currentProfile.recentItemKeys[0] === itemKey) return;
+
+      const prevProfile = currentProfile;
       const nextRecent = [
         itemKey,
-        ...profile.recentItemKeys.filter((k) => k !== itemKey),
+        ...currentProfile.recentItemKeys.filter((k) => k !== itemKey),
       ].slice(0, 15);
 
-      setProfile((prev) => (prev ? { ...prev, recentItemKeys: nextRecent } : prev));
+      setProfile({ ...currentProfile, recentItemKeys: nextRecent });
       if (!user.emailVerified) return;
 
-      const userPath = `users/${user.uid}`;
       try {
         await updateDoc(doc(db, 'users', user.uid), {
           recentItemKeys: nextRecent,
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, userPath);
+        logSafeFirestoreError(err, OperationType.UPDATE, 'users');
+        setProfile(prevProfile);
+        setSyncNotice('sync-error');
+        setSyncErrorMessage(
+          langRef.current === 'en'
+            ? 'Could not update recent history in cloud right now.'
+            : 'ಇತ್ತೀಚಿನ ಇತಿಹಾಸವನ್ನು ಕ್ಲೌಡ್‌ನಲ್ಲಿ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.'
+        );
       }
     },
-    [user, profile]
+    [user]
   );
 
   const updateProfileSettings = async (updates: {
     fullName?: string;
     preferredLang?: Language;
     preferredDistrict?: string;
-  }) => {
-    if (!user || !profile) return;
-    const nextName = (updates.fullName ?? profile.fullName).trim().slice(0, 80);
-    const nextLang = updates.preferredLang ?? profile.preferredLang;
-    const nextDistrict = (updates.preferredDistrict ?? profile.preferredDistrict).slice(0, 60);
+  }): Promise<{ ok: boolean; error?: string }> => {
+    const currentProfile = profileRef.current;
+    if (!user || !currentProfile) {
+      return { ok: false, error: 'Not signed in.' };
+    }
+
+    const nextName = (updates.fullName ?? currentProfile.fullName).trim().slice(0, 80);
+    if (nextName.length < 2) {
+      return {
+        ok: false,
+        error:
+          langRef.current === 'en'
+            ? 'Full name must be at least 2 characters.'
+            : 'ಪೂರ್ಣ ಹೆಸರು ಕನಿಷ್ಠ 2 ಅಕ್ಷರಗಳಿರಬೇಕು.',
+      };
+    }
+
+    const nextLang = updates.preferredLang ?? currentProfile.preferredLang;
+    const rawDistrict = (updates.preferredDistrict ?? currentProfile.preferredDistrict)
+      .trim()
+      .toLowerCase()
+      .slice(0, 60);
+    const nextDistrict = /^[a-z0-9-]*$/.test(rawDistrict) ? rawDistrict : '';
+
+    const prevProfile = currentProfile;
+    const prevLang = currentProfile.preferredLang;
 
     setProfile({
-      ...profile,
+      ...currentProfile,
       fullName: nextName,
       preferredLang: nextLang,
       preferredDistrict: nextDistrict,
     });
     if (updates.preferredLang) {
-      onSyncLang(updates.preferredLang);
+      onSyncLangRef.current(updates.preferredLang);
     }
 
     if (nextName !== user.displayName) {
       try {
         await updateProfile(user, { displayName: nextName });
       } catch {
-        // Ignore Auth display name update issues
+        // Non-blocking Auth display name update
       }
     }
 
-    if (!user.emailVerified) return;
+    if (!user.emailVerified) {
+      return { ok: true };
+    }
 
-    const userPath = `users/${user.uid}`;
     try {
       await updateDoc(doc(db, 'users', user.uid), {
         fullName: nextName,
@@ -425,8 +657,21 @@ export function AuthProvider({
         preferredDistrict: nextDistrict,
         updatedAt: serverTimestamp(),
       });
+      setSyncErrorMessage(null);
+      return { ok: true };
     } catch (err) {
-      handleFirestoreError(err, OperationType.UPDATE, userPath);
+      logSafeFirestoreError(err, OperationType.UPDATE, 'users');
+      setProfile(prevProfile);
+      if (updates.preferredLang && updates.preferredLang !== prevLang) {
+        onSyncLangRef.current(prevLang);
+      }
+      const msg =
+        langRef.current === 'en'
+          ? 'Could not save settings to cloud. Your previous settings were restored.'
+          : 'ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಕ್ಲೌಡ್‌ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಹಿಂದಿನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.';
+      setSyncNotice('sync-error');
+      setSyncErrorMessage(msg);
+      return { ok: false, error: msg };
     }
   };
 
@@ -438,6 +683,8 @@ export function AuthProvider({
         authReady,
         profileLoading,
         syncNotice,
+        syncErrorMessage,
+        clearSyncError,
         isGuestMode,
         enterGuestMode,
         loginWithEmail,
@@ -446,6 +693,7 @@ export function AuthProvider({
         resendVerificationEmail,
         refreshAuthUser,
         logout,
+        deleteCitizenAccount,
         toggleSavedService,
         recordRecentItem,
         updateProfileSettings,

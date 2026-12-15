@@ -6,12 +6,13 @@ import { ExternalPortalButton } from '../components/ExternalPortalButton';
 import { useAuth } from '../context/AuthContext';
 import { EXAMS_DATA } from '../data/exams';
 import { UI_TEXT, t } from '../i18n/translations';
-import { ExamCategory, Language } from '../types';
+import { ExamCategory, Language, PageId } from '../types';
 
 interface ExamsPageProps {
   lang: Language;
   highlightId?: string | null;
   onSelectExam?: (id: string | null) => void;
+  onNavigate?: (page: PageId, targetId?: string) => void;
 }
 
 const CATEGORIES: Array<'all' | ExamCategory> = ['all', 'karnataka', 'central', 'banking', 'railway'];
@@ -24,7 +25,7 @@ const CATEGORY_LABELS: Record<'all' | ExamCategory, { en: string; kn: string }> 
   railway: { en: 'Railway (RRB)', kn: 'ರೈಲ್ವೆ (RRB)' },
 };
 
-export function ExamsPage({ lang, highlightId, onSelectExam }: ExamsPageProps) {
+export function ExamsPage({ lang, highlightId, onSelectExam, onNavigate }: ExamsPageProps) {
   const { user, recordRecentItem } = useAuth();
   const [category, setCategory] = useState<'all' | ExamCategory>('all');
   const [focusedId, setFocusedId] = useState<string | null>(highlightId ?? null);
@@ -136,7 +137,13 @@ export function ExamsPage({ lang, highlightId, onSelectExam }: ExamsPageProps) {
                 />
                 <button
                   type="button"
-                  onClick={() => { window.location.hash = 'status'; }}
+                  onClick={() => {
+                    if (onNavigate) {
+                      onNavigate('status');
+                    } else {
+                      window.location.hash = 'status';
+                    }
+                  }}
                   className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B1E3D] text-center hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                 >
                   {lang === 'en' ? 'Check Application / Exam Status' : 'ಅರ್ಜಿ / ಪರೀಕ್ಷೆ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}

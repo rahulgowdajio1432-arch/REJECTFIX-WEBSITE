@@ -13,7 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import civicHeroImg from '../assets/images/karnataka_civic_architecture_1797344874738.jpg';
+import civicHeroImg from '../assets/images/karnataka_civic_architecture_1797344874738.webp';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { ExternalPortalButton } from '../components/ExternalPortalButton';
 import { useAuth } from '../context/AuthContext';
@@ -26,6 +26,7 @@ import { SCHOLARSHIPS_DATA } from '../data/scholarships';
 import { GOVT_SERVICES } from '../data/services';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language, PageId } from '../types';
+import { isSafeExternalUrl } from '../utils/security';
 
 interface HomeDashboardProps {
   lang: Language;
@@ -124,7 +125,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
         en: 'Income, Caste, Residence, Birth/Death, Ration Card, e-Khata & Bhoomi RTC checklists.',
         kn: 'ಆದಾಯ, ಜಾತಿ, ವಾಸಸ್ಥಳ, ಜನನ/ಮರಣ, ರೇಷನ್ ಕಾರ್ಡ್, ಇ-ಖಾತಾ ಮತ್ತು ಭೂಮಿ ಪಟ್ಟಿಗಳು.',
       },
-      meta: { en: '8 Core Service Guides', kn: '8 ಪ್ರಮುಖ ಸೇವಾ ಮಾರ್ಗದರ್ಶಿ' },
+      meta: { en: '9 Core Service Guides', kn: '9 ಪ್ರಮುಖ ಸೇವಾ ಮಾರ್ಗದರ್ಶಿ' },
       icon: Building2,
     },
     {
@@ -347,7 +348,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.districts, lang)}</p>
           </div>
           <div className="border-b lg:border-b-0 lg:border-r border-white/10 px-3.5 sm:px-5 py-3.5 sm:py-4">
-            <p className="font-mono text-2xl font-semibold text-white tabular-nums">8+</p>
+            <p className="font-mono text-2xl font-semibold text-white tabular-nums">9</p>
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.services, lang)}</p>
           </div>
           <div className="border-r border-white/10 px-3.5 sm:px-5 py-3.5 sm:py-4">
@@ -516,15 +517,17 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                 <h3 className="text-sm font-semibold text-[#0B1E3D] leading-snug">
                   {t(item.title, lang)}
                 </h3>
-                <a
-                  href={item.officialUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
-                >
-                  <span>{t(UI_TEXT.actions.openOfficialPortal, lang)}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                {isSafeExternalUrl(item.officialUrl) && (
+                  <a
+                    href={item.officialUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
+                  >
+                    <span>{t(UI_TEXT.actions.openOfficialPortal, lang)}</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
               </article>
             ))}
           </div>

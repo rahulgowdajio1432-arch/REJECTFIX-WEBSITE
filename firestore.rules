@@ -37,10 +37,38 @@ service cloud.firestore {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
 
-    function isValidStringList(arr, maxItems, maxItemLen) {
+    function isValidListTokenAt(arr, idx, maxItemLen) {
+      return arr.size() <= idx
+        || (arr[idx] is string
+            && arr[idx].size() >= 1
+            && arr[idx].size() <= maxItemLen
+            && arr[idx].matches('^[a-zA-Z0-9_:\\-]+$'));
+    }
+
+    function isValidListChunk5(arr, startIdx, maxItemLen) {
+      return isValidListTokenAt(arr, startIdx, maxItemLen)
+        && isValidListTokenAt(arr, startIdx + 1, maxItemLen)
+        && isValidListTokenAt(arr, startIdx + 2, maxItemLen)
+        && isValidListTokenAt(arr, startIdx + 3, maxItemLen)
+        && isValidListTokenAt(arr, startIdx + 4, maxItemLen);
+    }
+
+    function isValidRecentItemKeys(arr) {
       return arr is list
-        && arr.size() <= maxItems
-        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+        && arr.size() <= 15
+        && isValidListChunk5(arr, 0, 100)
+        && isValidListChunk5(arr, 5, 100)
+        && isValidListChunk5(arr, 10, 100);
+    }
+
+    function isValidSavedServiceIds(arr) {
+      return arr is list
+        && arr.size() <= 25
+        && isValidListChunk5(arr, 0, 80)
+        && isValidListChunk5(arr, 5, 80)
+        && isValidListChunk5(arr, 10, 80)
+        && isValidListChunk5(arr, 15, 80)
+        && isValidListChunk5(arr, 20, 80);
     }
 
     function isValidUserProfile(data, userId) {
@@ -78,11 +106,14 @@ service cloud.firestore {
         && data.citizenCode.matches('^RFX-KA-[A-Z0-9]{6,10}$')
         && isValidString(data.fullName, 2, 80)
         && isValidString(data.email, 5, 120)
+        && request.auth.token.email is string
+        && data.email == request.auth.token.email
         && data.preferredLang in ['en', 'kn']
         && data.preferredDistrict is string
         && data.preferredDistrict.size() <= 60
-        && isValidStringList(data.savedServiceIds, 25, 80)
-        && isValidStringList(data.recentItemKeys, 15, 100)
+        && data.preferredDistrict.matches('^[a-z0-9\\-]*$')
+        && isValidSavedServiceIds(data.savedServiceIds)
+        && isValidRecentItemKeys(data.recentItemKeys)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }

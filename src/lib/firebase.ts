@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
+import { AppCheck, ReCaptchaV3Provider, initializeAppCheck } from 'firebase/app-check';
 import { getAuth } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = initializeApp(firebaseConfig);
@@ -8,6 +9,54 @@ const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
+
+let appCheckInstance: AppCheck | null = null;
+
+/**
+ * Safely initializes Firebase App Check once when a valid reCAPTCHA site key
+ * is configured via VITE_FIREBASE_APP_CHECK_SITE_KEY or firebase-applet-config.json.
+ * Skips silently when unconfigured so Auth and Firestore remain functional.
+ */
+export function initOptionalAppCheck(): AppCheck | null {
+  if (appCheckInstance || typeof window === 'undefined') {
+    return appCheckInstance;
+  }
+
+  const envKey =
+    typeof import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY === 'string'
+      ? import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY.trim()
+      : '';
+  const cfgKey =
+    'recaptchaSiteKey' in firebaseConfig &&
+    typeof (firebaseConfig as { recaptchaSiteKey?: unknown }).recaptchaSiteKey === 'string'
+      ? String((firebaseConfig as { recaptchaSiteKey?: string }).recaptchaSiteKey).trim()
+      : '';
+
+  const siteKey = envKey || cfgKey;
+  if (!siteKey) {
+    return null;
+  }
+
+  try {
+    if (import.meta.env.DEV) {
+      const debugToken = import.meta.env.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN;
+      if (typeof debugToken === 'string' && debugToken.trim().length > 0) {
+        (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+          debugToken.trim() === 'true' ? true : debugToken.trim();
+      }
+    }
+
+    appCheckInstance = initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+    return appCheckInstance;
+  } catch {
+    return null;
+  }
+}
+
+void initOptionalAppCheck();
 
 export enum OperationType {
   CREATE = 'create',
@@ -18,57 +67,35 @@ export enum OperationType {
   WRITE = 'write',
 }
 
-export interface FirestoreErrorInfo {
-  error: string;
+export interface SafeFirestoreError {
+  code: string;
   operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
+  collection: string;
 }
 
-export function handleFirestoreError(
+/**
+ * Extracts a privacy-safe diagnostic summary without logging UIDs, emails,
+ * tokens, or personal document payloads to the browser console.
+ */
+export function logSafeFirestoreError(
   error: unknown,
   operationType: OperationType,
-  path: string | null
-): never {
-  const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
-    authInfo: {
-      userId: auth.currentUser?.uid ?? null,
-      email: auth.currentUser?.email ?? null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId ?? null,
-      providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
-          providerId: provider.providerId,
-          email: provider.email,
-        })) || [],
-    },
+  collection: string
+): SafeFirestoreError {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : 'firestore/operation-failed';
+
+  const summary: SafeFirestoreError = {
+    code,
     operationType,
-    path,
+    collection,
   };
-  console.error('Firestore Error:', JSON.stringify(errInfo));
-  throw new Error(JSON.stringify(errInfo));
-}
 
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
+  if (import.meta.env.DEV) {
+    console.warn('[ARJIMITRA Firestore]', summary.operationType, summary.collection, summary.code);
   }
-}
 
-void testConnection();
+  return summary;
+}

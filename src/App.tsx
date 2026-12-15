@@ -1,21 +1,46 @@
-import { useEffect, useState } from 'react';
-import { AuthModal } from './components/AuthModal';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
-import { WelcomeIntroScreen } from './components/WelcomeIntroScreen';
 import { AuthProvider } from './context/AuthContext';
-import { DistrictsPage } from './pages/DistrictsPage';
-import { ExamsPage } from './pages/ExamsPage';
-import { HelpCenterPage } from './pages/HelpCenterPage';
 import { HomeDashboard } from './pages/HomeDashboard';
-import { LegalAboutPage } from './pages/LegalAboutPage';
-import { NotificationsPage } from './pages/NotificationsPage';
-import { RejectionHelpPage } from './pages/RejectionHelpPage';
-import { ScholarshipsPage } from './pages/ScholarshipsPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { StatusDirectoryPage } from './pages/StatusDirectoryPage';
-import { UserDashboardPage } from './pages/UserDashboardPage';
 import { Language, PageId } from './types';
+
+const WelcomeIntroScreen = lazy(() =>
+  import('./components/WelcomeIntroScreen').then((m) => ({ default: m.WelcomeIntroScreen }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage }))
+);
+const DistrictsPage = lazy(() =>
+  import('./pages/DistrictsPage').then((m) => ({ default: m.DistrictsPage }))
+);
+const ScholarshipsPage = lazy(() =>
+  import('./pages/ScholarshipsPage').then((m) => ({ default: m.ScholarshipsPage }))
+);
+const ExamsPage = lazy(() =>
+  import('./pages/ExamsPage').then((m) => ({ default: m.ExamsPage }))
+);
+const StatusDirectoryPage = lazy(() =>
+  import('./pages/StatusDirectoryPage').then((m) => ({ default: m.StatusDirectoryPage }))
+);
+const RejectionHelpPage = lazy(() =>
+  import('./pages/RejectionHelpPage').then((m) => ({ default: m.RejectionHelpPage }))
+);
+const NotificationsPage = lazy(() =>
+  import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
+);
+const HelpCenterPage = lazy(() =>
+  import('./pages/HelpCenterPage').then((m) => ({ default: m.HelpCenterPage }))
+);
+const UserDashboardPage = lazy(() =>
+  import('./pages/UserDashboardPage').then((m) => ({ default: m.UserDashboardPage }))
+);
+const LegalAboutPage = lazy(() =>
+  import('./pages/LegalAboutPage').then((m) => ({ default: m.LegalAboutPage }))
+);
 
 const VALID_PAGES: PageId[] = [
   'home',
@@ -39,6 +64,35 @@ function parseHashRoute(): { page: PageId; targetId: string | null } {
   const [pagePart, idPart] = raw.split('/');
   const page = VALID_PAGES.includes(pagePart as PageId) ? (pagePart as PageId) : 'home';
   return { page, targetId: idPart || null };
+}
+
+function PageLoadingFallback({ lang }: { lang: Language }) {
+  return (
+    <div
+      className="flex min-h-[320px] items-center justify-center rounded-2xl border border-slate-200 bg-white/80 p-8"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="flex flex-col items-center gap-3 text-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#0891B2] border-t-transparent" />
+        <p className="text-xs font-medium text-slate-600">
+          {lang === 'kn' ? 'ಲೋಡ್ ಆಗುತ್ತಿದೆ...' : 'Loading portal section...'}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function WelcomeLoadingFallback() {
+  return (
+    <div
+      className="min-h-screen bg-[#0A192F] flex items-center justify-center"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#06B6D4] border-t-transparent" />
+    </div>
+  );
 }
 
 export default function App() {
@@ -148,6 +202,7 @@ export default function App() {
             lang={lang}
             highlightId={highlightId}
             onSelectScholarship={(id) => handleNavigate('scholarships', id)}
+            onNavigate={handleNavigate}
           />
         );
       case 'exams':
@@ -156,12 +211,19 @@ export default function App() {
             lang={lang}
             highlightId={highlightId}
             onSelectExam={(id) => handleNavigate('exams', id)}
+            onNavigate={handleNavigate}
           />
         );
       case 'status':
         return <StatusDirectoryPage lang={lang} />;
       case 'rejections':
-        return <RejectionHelpPage lang={lang} highlightId={highlightId} />;
+        return (
+          <RejectionHelpPage
+            lang={lang}
+            highlightId={highlightId}
+            onNavigate={handleNavigate}
+          />
+        );
       case 'notifications':
         return <NotificationsPage lang={lang} />;
       case 'help':
@@ -217,12 +279,14 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider currentLang={lang} onSyncLang={setLang}>
         {showWelcome ? (
-          <WelcomeIntroScreen
-            lang={lang}
-            onToggleLang={handleToggleLang}
-            onGetStarted={() => handleCompleteWelcome('home')}
-            onExploreServices={() => handleCompleteWelcome('services')}
-          />
+          <Suspense fallback={<WelcomeLoadingFallback />}>
+            <WelcomeIntroScreen
+              lang={lang}
+              onToggleLang={handleToggleLang}
+              onGetStarted={() => handleCompleteWelcome('home')}
+              onExploreServices={() => handleCompleteWelcome('services')}
+            />
+          </Suspense>
         ) : (
           <Layout
             lang={lang}
@@ -231,16 +295,27 @@ export default function App() {
             onNavigate={(page, targetId) => handleNavigate(page, targetId)}
             onOpenAuth={handleOpenAuth}
           >
-            {renderPage()}
+            <Suspense fallback={<PageLoadingFallback lang={lang} />}>
+              {renderPage()}
+            </Suspense>
           </Layout>
         )}
-        <AuthModal
-          isOpen={authModalOpen}
-          initialMode={authModalMode}
-          lang={lang}
-          onClose={() => setAuthModalOpen(false)}
-          onSuccess={() => handleNavigate('dashboard')}
-        />
+        {authModalOpen && (
+          <Suspense fallback={null}>
+            <AuthModal
+              isOpen={authModalOpen}
+              initialMode={authModalMode}
+              lang={lang}
+              onClose={() => setAuthModalOpen(false)}
+              onSuccess={() => handleNavigate('dashboard')}
+              onOpenLegal={(legalPage) => {
+                setAuthModalOpen(false);
+                setShowWelcome(false);
+                handleNavigate(legalPage);
+              }}
+            />
+          </Suspense>
+        )}
       </AuthProvider>
     </ErrorBoundary>
   );

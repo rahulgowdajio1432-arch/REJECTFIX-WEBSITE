@@ -1,7 +1,7 @@
 import { ArrowRight, Building2, Compass, Languages, ShieldCheck } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
-import citizenServicesImg from '../assets/images/citizen_digital_services_1797354499644.jpg';
+import citizenServicesImg from '../assets/images/citizen_digital_services_1797354499644.webp';
 import { Language } from '../types';
 
 interface WelcomeIntroScreenProps {

@@ -24,7 +24,9 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('ARJIMITRA ErrorBoundary caught:', error, errorInfo);
+    if (import.meta.env.DEV) {
+      console.error('ARJIMITRA ErrorBoundary caught:', error.name, errorInfo.componentStack);
+    }
   }
 
   private handleReload = () => {

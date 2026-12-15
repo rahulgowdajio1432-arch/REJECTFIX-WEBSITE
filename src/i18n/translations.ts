@@ -14,8 +14,8 @@ export const UI_TEXT = {
     kn: 'ಸ್ವತಂತ್ರ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವೇದಿಕೆ · ಇದು ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಲ್ಲ',
   },
   nonGovtBanner: {
-    en: 'ARJIMITRA is an independent civic information guide for Karnataka citizens. We do not collect Aadhaar, PAN, passwords, OTPs, bank details, or document uploads, and we never fetch live status directly—always use official .gov.in portals.',
-    kn: 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಕರ್ನಾಟಕ ನಾಗರಿಕರಿಗಾಗಿ ಇರುವ ಸ್ವತಂತ್ರ ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶಿಯಾಗಿದೆ. ನಾವು ಆಧಾರ್, ಪ್ಯಾನ್, ಪಾಸ್‌ವರ್ಡ್, OTP, ಬ್ಯಾಂಕ್ ವಿವರ ಅಥವಾ ದಾಖಲೆಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಮತ್ತು ನೇರ ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ಪಡೆಯುವುದಿಲ್ಲ—ಯಾವಾಗಲೂ ಅಧಿಕೃತ .gov.in ಪೋರ್ಟಲ್ ಬಳಸಿ.',
+    en: 'ARJIMITRA is an independent civic information guide for Karnataka citizens. We never collect Aadhaar, PAN, passwords, OTPs, bank details, or document uploads, and we never fetch live status directly—always use official .gov.in portals.',
+    kn: 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಕರ್ನಾಟಕ ನಾಗರಿಕರಿಗಾಗಿ ಇರುವ ಸ್ವತಂತ್ರ ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶಿಯಾಗಿದೆ. ನಾವು ಆಧಾರ್, ಪ್ಯಾನ್, ಪಾಸ್‌ವರ್ಡ್, OTP, ಬ್ಯಾಂಕ್ ವಿವರ ಅಥವಾ ದಾಖಲೆಗಳನ್ನು ಎಂದಿಗೂ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಮತ್ತು ನೇರ ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ಪಡೆಯುವುದಿಲ್ಲ—ಯಾವಾಗಲೂ ಅಧಿಕೃತ .gov.in ಪೋರ್ಟಲ್ ಬಳಸಿ.',
   },
   nav: {
     home: { en: 'Home', kn: 'ಮುಖಪುಟ' },
@@ -64,8 +64,8 @@ export const UI_TEXT = {
       kn: 'ಕರ್ನಾಟಕದಲ್ಲಿ ಮರು ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಅರ್ಜಿ ತಿರಸ್ಕಾರಗಳನ್ನು ಸರಿಪಡಿಸಿ',
     },
     heroSubtitle: {
-      en: 'Clear, step-by-step checklists, rejection remark explanations, all 31 district resources, scholarship rules, and direct links to official Karnataka & Central portals—with zero registration.',
-      kn: 'ಸ್ಪಷ್ಟವಾದ ಹಂತ-ಹಂತದ ದಾಖಲೆ ಪಟ್ಟಿ, ತಿರಸ್ಕಾರ ಕಾರಣಗಳ ವಿವರಣೆ, ಎಲ್ಲಾ 31 ಜಿಲ್ಲೆಗಳ ಮಾಹಿತಿ, ವಿದ್ಯಾರ್ಥಿವೇತನ ನಿಯಮಗಳು ಹಾಗೂ ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್ ಲಿಂಕ್‌ಗಳು—ಯಾವುದೇ ಲಾಗಿನ್ ಇಲ್ಲದೆ.',
+      en: 'Clear, step-by-step checklists, rejection remark explanations, all 31 district resources, scholarship rules, and direct links to official Karnataka & Central portals—with full guest access.',
+      kn: 'ಸ್ಪಷ್ಟವಾದ ಹಂತ-ಹಂತದ ದಾಖಲೆ ಪಟ್ಟಿ, ತಿರಸ್ಕಾರ ಕಾರಣಗಳ ವಿವರಣೆ, ಎಲ್ಲಾ 31 ಜಿಲ್ಲೆಗಳ ಮಾಹಿತಿ, ವಿದ್ಯಾರ್ಥಿವೇತನ ನಿಯಮಗಳು ಹಾಗೂ ಅಧಿಕೃತ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್ ಲಿಂಕ್‌ಗಳು—ಸಂಪೂರ್ಣ ಅತಿಥಿ ಪ್ರವೇಶದೊಂದಿಗೆ.',
     },
     ctaPrimary: { en: 'Open Rejection Help Center', kn: 'ತಿರಸ್ಕಾರ ಪರಿಹಾರ ಕೇಂದ್ರ ತೆರೆಯಿರಿ' },
     ctaSecondary: { en: 'Browse Official Status Links', kn: 'ಅಧಿಕೃತ ಅರ್ಜಿ ಸ್ಥಿತಿ ಲಿಂಕ್ ನೋಡಿ' },
@@ -73,20 +73,20 @@ export const UI_TEXT = {
       districts: { en: 'Karnataka Districts', kn: 'ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು' },
       services: { en: 'Core Citizen Services', kn: 'ನಾಗರಿಕ ಸೇವೆಗಳು' },
       rejectionGuides: { en: 'Rejection Fix Guides', kn: 'ತಿರಸ್ಕಾರ ಪರಿಹಾರಗಳು' },
-      guestAccess: { en: 'Zero Data Collected', kn: 'ವೈಯಕ್ತಿಕ ದತ್ತಾಂಶ ಸಂಗ್ರಹವಿಲ್ಲ' },
+      guestAccess: { en: 'Sensitive Govt IDs Needed', kn: 'ಸೂಕ್ಷ್ಮ ಸರ್ಕಾರಿ ID ಅಗತ್ಯವಿಲ್ಲ' },
     },
     quickCategoriesTitle: { en: 'Citizen Guidance Modules', kn: 'ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವಿಭಾಗಗಳು' },
     spotlightTitle: { en: 'Most Common Rejection Fixes', kn: 'ಹೆಚ್ಚಾಗಿ ಕಂಡುಬರುವ ತಿರಸ್ಕಾರ ಪರಿಹಾರಗಳು' },
     notificationsPreviewTitle: { en: 'Recent Citizen Guidance Updates', kn: 'ಇತ್ತೀಚಿನ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ಮಾಹಿತಿ' },
-    safetyCardTitle: { en: 'Zero-Data Citizen Safety Promise', kn: 'ನಾಗರಿಕ ಸುರಕ್ಷತಾ ಭರವಸೆ' },
+    safetyCardTitle: { en: 'Citizen Data Safety Promise', kn: 'ನಾಗರಿಕ ದತ್ತಾಂಶ ಸುರಕ್ಷತಾ ಭರವಸೆ' },
     safetyPoints: [
       {
-        en: 'Never enter Aadhaar, PAN, OTPs, passwords, or bank numbers on guidance websites.',
-        kn: 'ಮಾರ್ಗದರ್ಶಿ ವೆಬ್‌ಸೈಟ್‌ಗಳಲ್ಲಿ ಆಧಾರ್, ಪ್ಯಾನ್, OTP, ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ಎಂದಿಗೂ ನಮೂದಿಸಬೇಡಿ.',
+        en: 'Never enter Aadhaar, PAN, OTPs, bank numbers, or document uploads on guidance websites.',
+        kn: 'ಮಾರ್ಗದರ್ಶಿ ವೆಬ್‌ಸೈಟ್‌ಗಳಲ್ಲಿ ಆಧಾರ್, ಪ್ಯಾನ್, OTP, ಬ್ಯಾಂಕ್ ವಿವರ ಅಥವಾ ದಾಖಲೆಗಳನ್ನು ಎಂದಿಗೂ ನಮೂದಿಸಬೇಡಿ.',
       },
       {
-        en: 'No document uploads are stored or processed here. Checklists stay only in your browser.',
-        kn: 'ಇಲ್ಲಿ ಯಾವುದೇ ದಾಖಲೆಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ. ಚೆಕ್‌ಲಿಸ್ಟ್ ಗುರುತುಗಳು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ.',
+        en: 'Guest Mode saves checklist progress only in your browser; optional accounts sync only bookmarks, name, email, and preferences.',
+        kn: 'ಅತಿಥಿ ಮೋಡ್‌ನಲ್ಲಿ ಚೆಕ್‌ಲಿಸ್ಟ್ ಗುರುತುಗಳು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ; ಐಚ್ಛಿಕ ಖಾತೆಯಲ್ಲಿ ಕೇವಲ ಹೆಸರು, ಇಮೇಲ್ ಮತ್ತು ಉಳಿಸಿದ ಸೇವೆಗಳು ಸಿಂಕ್ ಆಗುತ್ತವೆ.',
       },
       {
         en: 'Always verify live application status exclusively on official .gov.in portals.',
@@ -110,7 +110,7 @@ export const UI_TEXT = {
     fixSteps: { en: 'How to Fix Before Re-Applying', kn: 'ಮರು ಅರ್ಜಿಗೆ ಮುನ್ನ ಸರಿಪಡಿಸುವ ವಿಧಾನ' },
     appealChannel: { en: 'Escalation / Appeal Channel', kn: 'ಮೇಲ್ಮನವಿ / ದೂರು ವಿಭಾಗ' },
     noResults: { en: 'No matching items found. Try clearing filters or searching another term.', kn: 'ಯಾವುದೇ ಫಲಿತಾಂಶಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಬೇರೆ ಪದವನ್ನು ಹುಡುಕಿ.' },
-    savedLocally: { en: 'Checked items save locally on your device only.', kn: 'ಗುರುತಿಸಿದ ಅಂಶಗಳು ನಿಮ್ಮ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತವೆ.' },
+    savedLocally: { en: 'Saved in this browser (clearable anytime; subject to browser storage clearing).', kn: 'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ (ಯಾವಾಗ ಬೇಕಾದರೂ ಅಳಿಸಬಹುದು).' },
   },
 };
 

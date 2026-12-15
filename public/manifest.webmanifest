@@ -1,17 +1,39 @@
 {
+  "id": "/REJECTFIX-WEBSITE/",
   "name": "ARJIMITRA — Karnataka Citizen Guidance Platform",
   "short_name": "ARJIMITRA",
   "description": "Your Application. Your Rights. Your Guidance. Independent bilingual (Kannada & English) citizen guidance platform for Karnataka government services, all 31 districts, scholarships, exams, and official status portals.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#F8FAFC",
   "theme_color": "#0B1E3D",
+  "categories": ["government", "education", "utilities"],
   "icons": [
     {
       "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    },
+    {
+      "src": "./pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
