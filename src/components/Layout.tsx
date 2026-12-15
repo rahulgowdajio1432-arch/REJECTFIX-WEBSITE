@@ -535,9 +535,23 @@ export function Layout({
                 {lang === 'en'
                   ? 'ARJIMITRA · Karnataka Citizen Guidance · '
                   : 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) · ಕರ್ನಾಟಕ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ · '}
-                <strong className="font-semibold text-[#0B1E3D]">
-                  {lang === 'en' ? 'Powered by VR Tech Solutions' : 'VR Tech Solutions ವತಿಯಿಂದ'}
-                </strong>
+                <span className="inline-flex flex-wrap items-baseline gap-1 rounded-md bg-gradient-to-r from-blue-50/85 to-cyan-50/75 px-2 py-0.5 ring-1 ring-blue-200/50 shadow-[0_0_12px_rgba(29,78,216,0.08)]">
+                  {lang === 'en' ? (
+                    <>
+                      <span className="font-normal text-slate-500">Powered by</span>
+                      <strong className="font-semibold bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#0E7490] bg-clip-text text-transparent">
+                        VR Tech Solutions
+                      </strong>
+                    </>
+                  ) : (
+                    <>
+                      <strong className="font-semibold bg-gradient-to-r from-[#1E3A8A] via-[#1D4ED8] to-[#0E7490] bg-clip-text text-transparent">
+                        VR Tech Solutions
+                      </strong>
+                      <span className="font-normal text-slate-500">ವತಿಯಿಂದ</span>
+                    </>
+                  )}
+                </span>
               </span>
               <span>{t(UI_TEXT.actions.guestModeLabel, lang)}</span>
             </div>
