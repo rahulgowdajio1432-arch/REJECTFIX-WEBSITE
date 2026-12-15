@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('REJECTFIX ErrorBoundary caught:', error, errorInfo);
+    console.error('ARJIMITRA ErrorBoundary caught:', error, errorInfo);
   }
 
   private handleReload = () => {
@@ -45,7 +45,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
                   Something went wrong
                 </h2>
-                <p className="text-xs text-slate-500">REJECTFIX Citizen Guidance</p>
+                <p className="text-xs text-slate-500">ARJIMITRA Citizen Guidance</p>
               </div>
             </div>
             <p className="text-sm text-slate-600 leading-relaxed break-words">

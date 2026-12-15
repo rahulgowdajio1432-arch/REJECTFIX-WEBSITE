@@ -45,18 +45,18 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
           <div className="space-y-4 text-sm leading-relaxed text-slate-700 max-w-3xl">
             <p>
               {lang === 'en'
-                ? 'REJECTFIX is an independent Karnataka-wide citizen guidance platform built to help residents, students, farmers, property owners, and job seekers understand official documentation rules before applying on government portals.'
-                : 'REJECTFIX ಕರ್ನಾಟಕದ ನಿವಾಸಿಗಳು, ವಿದ್ಯಾರ್ಥಿಗಳು, ರೈತರು, ಆಸ್ತಿ ಮಾಲೀಕರು ಮತ್ತು ಉದ್ಯೋಗಾಕಾಂಕ್ಷಿಗಳಿಗೆ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್‌ಗಳಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮುನ್ನ ದಾಖಲೆ ನಿಯಮಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ನೆರವಾಗುವ ಸ್ವತಂತ್ರ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವೇದಿಕೆಯಾಗಿದೆ.'}
+                ? 'ARJIMITRA is an independent Karnataka-wide citizen guidance platform built to help residents, students, farmers, property owners, and job seekers understand official documentation rules before applying on government portals.'
+                : 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಕರ್ನಾಟಕದ ನಿವಾಸಿಗಳು, ವಿದ್ಯಾರ್ಥಿಗಳು, ರೈತರು, ಆಸ್ತಿ ಮಾಲೀಕರು ಮತ್ತು ಉದ್ಯೋಗಾಕಾಂಕ್ಷಿಗಳಿಗೆ ಸರ್ಕಾರಿ ಪೋರ್ಟಲ್‌ಗಳಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮುನ್ನ ದಾಖಲೆ ನಿಯಮಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ನೆರವಾಗುವ ಸ್ವತಂತ್ರ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವೇದಿಕೆಯಾಗಿದೆ.'}
             </p>
             <p>
               {lang === 'en'
-                ? 'Every year, thousands of applications across Nadakacheri, Seva Sindhu, SSP, Ahara, BBMP e-Aasthi, KPSC, and KEA face rejection due to minor spelling mismatches, outdated taluk selections, or unseeded DBT bank accounts. REJECTFIX organizes clear bilingual (Kannada + English) checklists so citizens can fix issues upfront.'
-                : 'ಪ್ರತಿ ವರ್ಷ ಹೆಸರಿನ ಸಣ್ಣ ವ್ಯತ್ಯಾಸ, ತಪ್ಪು ತಾಲೂಕು ಆಯ್ಕೆ ಅಥವಾ ಬ್ಯಾಂಕ್ NPCI ಸೀಡಿಂಗ್ ಕೊರತೆಯಿಂದ ಸಾವಿರಾರು ಅರ್ಜಿಗಳು ತಿರಸ್ಕೃತಗೊಳ್ಳುತ್ತವೆ. REJECTFIX ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸರಳ ಚೆಕ್‌ಲಿಸ್ಟ್‌ಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ.'}
+                ? 'Every year, thousands of applications across Nadakacheri, Seva Sindhu, SSP, Ahara, BBMP e-Aasthi, KPSC, and KEA face rejection due to minor spelling mismatches, outdated taluk selections, or unseeded DBT bank accounts. ARJIMITRA organizes clear bilingual (Kannada + English) checklists so citizens can fix issues upfront.'
+                : 'ಪ್ರತಿ ವರ್ಷ ಹೆಸರಿನ ಸಣ್ಣ ವ್ಯತ್ಯಾಸ, ತಪ್ಪು ತಾಲೂಕು ಆಯ್ಕೆ ಅಥವಾ ಬ್ಯಾಂಕ್ NPCI ಸೀಡಿಂಗ್ ಕೊರತೆಯಿಂದ ಸಾವಿರಾರು ಅರ್ಜಿಗಳು ತಿರಸ್ಕೃತಗೊಳ್ಳುತ್ತವೆ. ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಸರಳ ಚೆಕ್‌ಲಿಸ್ಟ್‌ಗಳನ್ನು ಒದಗಿಸುತ್ತದೆ.'}
             </p>
             <p className="font-semibold text-[#0B1E3D]">
               {lang === 'en'
-                ? 'Independent Status: REJECTFIX is NOT a government website, NOT a government agency, and does not charge fees or process official applications.'
-                : 'ಸ್ವತಂತ್ರ ಸ್ಥಾನಮಾನ: REJECTFIX ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಲ್ಲ, ಸರ್ಕಾರಿ ಏಜೆನ್ಸಿಯೂ ಅಲ್ಲ ಮತ್ತು ಇಲ್ಲಿ ಯಾವುದೇ ಅರ್ಜಿ ಶುಲ್ಕವನ್ನು ಪಡೆಯಲಾಗುವುದಿಲ್ಲ.'}
+                ? 'Independent Status: ARJIMITRA is NOT a government website, NOT a government agency, and does not charge fees or process official applications.'
+                : 'ಸ್ವತಂತ್ರ ಸ್ಥಾನಮಾನ: ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಲ್ಲ, ಸರ್ಕಾರಿ ಏಜೆನ್ಸಿಯೂ ಅಲ್ಲ ಮತ್ತು ಇಲ್ಲಿ ಯಾವುದೇ ಅರ್ಜಿ ಶುಲ್ಕವನ್ನು ಪಡೆಯಲಾಗುವುದಿಲ್ಲ.'}
             </p>
             <p className="text-slate-600">
               {lang === 'en'
@@ -78,8 +78,8 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
           <div className="space-y-4 text-sm leading-relaxed text-slate-700 max-w-3xl">
             <p>
               {lang === 'en'
-                ? 'REJECTFIX is designed on a strict Zero Personal Data Collection principle with full guest access:'
-                : 'REJECTFIX ಸಂಪೂರ್ಣ ಅತಿಥಿ ಪ್ರವೇಶದೊಂದಿಗೆ ಕಟ್ಟುನಿಟ್ಟಾದ ಶೂನ್ಯ ವೈಯಕ್ತಿಕ ದತ್ತಾಂಶ ಸಂಗ್ರಹ ನೀತಿಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ:'}
+                ? 'ARJIMITRA is designed on a strict Zero Personal Data Collection principle with full guest access:'
+                : 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಸಂಪೂರ್ಣ ಅತಿಥಿ ಪ್ರವೇಶದೊಂದಿಗೆ ಕಟ್ಟುನಿಟ್ಟಾದ ಶೂನ್ಯ ವೈಯಕ್ತಿಕ ದತ್ತಾಂಶ ಸಂಗ್ರಹ ನೀತಿಯನ್ನು ಅನುಸರಿಸುತ್ತದೆ:'}
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
@@ -118,8 +118,8 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
           <div className="space-y-4 text-sm leading-relaxed text-slate-700 max-w-3xl">
             <p>
               {lang === 'en'
-                ? 'By using REJECTFIX, you acknowledge the following terms of citizen guidance use:'
-                : 'REJECTFIX ಬಳಸುವ ಮೂಲಕ ನೀವು ಈ ಕೆಳಗಿನ ಮಾರ್ಗದರ್ಶನ ನಿಯಮಗಳನ್ನು ಒಪ್ಪಿಕೊಳ್ಳುತ್ತೀರಿ:'}
+                ? 'By using ARJIMITRA, you acknowledge the following terms of citizen guidance use:'
+                : 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಬಳಸುವ ಮೂಲಕ ನೀವು ಈ ಕೆಳಗಿನ ಮಾರ್ಗದರ್ಶನ ನಿಯಮಗಳನ್ನು ಒಪ್ಪಿಕೊಳ್ಳುತ್ತೀರಿ:'}
             </p>
             <ul className="list-disc pl-5 space-y-2">
               <li>
@@ -129,8 +129,8 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
               </li>
               <li>
                 {lang === 'en'
-                  ? 'No Live Status Integration: REJECTFIX does not claim to retrieve live government records or application status. Always verify status and final eligibility on official portals.'
-                  : 'ನೈಜ ಸ್ಥಿತಿ ಲಭ್ಯವಿಲ್ಲ: REJECTFIX ಸರ್ಕಾರಿ ಡೇಟಾಬೇಸ್‌ನಿಂದ ನೇರ ಅರ್ಜಿ ಸ್ಥಿತಿ ಪಡೆಯುವುದಿಲ್ಲ. ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ಗಳಲ್ಲಿಯೇ ಪರಿಶೀಲಿಸಿ.'}
+                  ? 'No Live Status Integration: ARJIMITRA does not claim to retrieve live government records or application status. Always verify status and final eligibility on official portals.'
+                  : 'ನೈಜ ಸ್ಥಿತಿ ಲಭ್ಯವಿಲ್ಲ: ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಸರ್ಕಾರಿ ಡೇಟಾಬೇಸ್‌ನಿಂದ ನೇರ ಅರ್ಜಿ ಸ್ಥಿತಿ ಪಡೆಯುವುದಿಲ್ಲ. ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ಗಳಲ್ಲಿಯೇ ಪರಿಶೀಲಿಸಿ.'}
               </li>
               <li>
                 {lang === 'en'

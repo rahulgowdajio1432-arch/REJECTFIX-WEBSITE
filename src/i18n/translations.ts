@@ -2,8 +2,8 @@ import { Language } from '../types';
 
 export const UI_TEXT = {
   brand: {
-    en: 'REJECTFIX',
-    kn: 'ರಿಜೆಕ್ಟ್‌ಫಿಕ್ಸ್ (REJECTFIX)',
+    en: 'ARJIMITRA',
+    kn: 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA)',
   },
   tagline: {
     en: 'Your Application. Your Rights. Your Guidance.',
@@ -14,8 +14,8 @@ export const UI_TEXT = {
     kn: 'ಸ್ವತಂತ್ರ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವೇದಿಕೆ · ಇದು ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್ ಅಲ್ಲ',
   },
   nonGovtBanner: {
-    en: 'REJECTFIX is an independent civic information guide for Karnataka citizens. We do not collect Aadhaar, PAN, passwords, OTPs, bank details, or document uploads, and we never fetch live status directly—always use official .gov.in portals.',
-    kn: 'REJECTFIX ಕರ್ನಾಟಕ ನಾಗರಿಕರಿಗಾಗಿ ಇರುವ ಸ್ವತಂತ್ರ ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶಿಯಾಗಿದೆ. ನಾವು ಆಧಾರ್, ಪ್ಯಾನ್, ಪಾಸ್‌ವರ್ಡ್, OTP, ಬ್ಯಾಂಕ್ ವಿವರ ಅಥವಾ ದಾಖಲೆಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಮತ್ತು ನೇರ ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ಪಡೆಯುವುದಿಲ್ಲ—ಯಾವಾಗಲೂ ಅಧಿಕೃತ .gov.in ಪೋರ್ಟಲ್ ಬಳಸಿ.',
+    en: 'ARJIMITRA is an independent civic information guide for Karnataka citizens. We do not collect Aadhaar, PAN, passwords, OTPs, bank details, or document uploads, and we never fetch live status directly—always use official .gov.in portals.',
+    kn: 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಕರ್ನಾಟಕ ನಾಗರಿಕರಿಗಾಗಿ ಇರುವ ಸ್ವತಂತ್ರ ಮಾಹಿತಿ ಮಾರ್ಗದರ್ಶಿಯಾಗಿದೆ. ನಾವು ಆಧಾರ್, ಪ್ಯಾನ್, ಪಾಸ್‌ವರ್ಡ್, OTP, ಬ್ಯಾಂಕ್ ವಿವರ ಅಥವಾ ದಾಖಲೆಗಳನ್ನು ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ ಮತ್ತು ನೇರ ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ಪಡೆಯುವುದಿಲ್ಲ—ಯಾವಾಗಲೂ ಅಧಿಕೃತ .gov.in ಪೋರ್ಟಲ್ ಬಳಸಿ.',
   },
   nav: {
     home: { en: 'Home', kn: 'ಮುಖಪುಟ' },

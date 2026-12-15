@@ -45,8 +45,8 @@ export function StatusDirectoryPage({ lang }: StatusDirectoryPageProps) {
         <p className="text-sm text-slate-600 max-w-3xl">
           {t(
             {
-              en: 'Direct directory of official Government of Karnataka and Central status checking portals. REJECTFIX does not fetch live application status or collect application numbers—click below to check safely on official .gov.in websites.',
-              kn: 'ಕರ್ನಾಟಕ ಮತ್ತು ಕೇಂದ್ರ ಸರ್ಕಾರದ ಅಧಿಕೃತ ಅರ್ಜಿ ಸ್ಥಿತಿ ಪೋರ್ಟಲ್‌ಗಳ ನೇರ ಪಟ್ಟಿ. REJECTFIX ನೇರವಾಗಿ ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ಪಡೆಯುವುದಿಲ್ಲ—ಕೆಳಗಿನ ಅಧಿಕೃತ .gov.in ಲಿಂಕ್‌ಗಳ ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ.',
+              en: 'Direct directory of official Government of Karnataka and Central status checking portals. ARJIMITRA does not fetch live application status or collect application numbers—click below to check safely on official .gov.in websites.',
+              kn: 'ಕರ್ನಾಟಕ ಮತ್ತು ಕೇಂದ್ರ ಸರ್ಕಾರದ ಅಧಿಕೃತ ಅರ್ಜಿ ಸ್ಥಿತಿ ಪೋರ್ಟಲ್‌ಗಳ ನೇರ ಪಟ್ಟಿ. ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ನೇರವಾಗಿ ಅರ್ಜಿ ಸ್ಥಿತಿಯನ್ನು ಪಡೆಯುವುದಿಲ್ಲ—ಕೆಳಗಿನ ಅಧಿಕೃತ .gov.in ಲಿಂಕ್‌ಗಳ ಮೂಲಕ ಸುರಕ್ಷಿತವಾಗಿ ಪರಿಶೀಲಿಸಿ.',
             },
             lang
           )}

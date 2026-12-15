@@ -420,7 +420,10 @@ export function Layout({
             </div>
             <div className="mx-auto mt-6 max-w-[1200px] border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
               <span>
-                © {new Date().getFullYear()} REJECTFIX · Karnataka Citizen Guidance ·{' '}
+                © {new Date().getFullYear()}{' '}
+                {lang === 'en'
+                  ? 'ARJIMITRA · Karnataka Citizen Guidance · '
+                  : 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) · ಕರ್ನಾಟಕ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ · '}
                 <strong className="font-semibold text-[#0B1E3D]">
                   {lang === 'en' ? 'Powered by VR Tech Solutions' : 'VR Tech Solutions ವತಿಯಿಂದ'}
                 </strong>

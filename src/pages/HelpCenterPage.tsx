@@ -168,8 +168,8 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
           </h2>
           <p className="text-xs text-slate-600">
             {lang === 'en'
-              ? 'Help improve REJECTFIX for Karnataka citizens. Strictly do NOT enter Aadhaar, PAN, phone numbers, passwords, OTPs, or bank details.'
-              : 'ಕರ್ನಾಟಕ ನಾಗರಿಕರಿಗೆ REJECTFIX ಸುಧಾರಿಸಲು ಸಹಾಯ ಮಾಡಿ. ದಯವಿಟ್ಟು ಆಧಾರ್, ಪ್ಯಾನ್, ಫೋನ್ ಸಂಖ್ಯೆ, ಪಾಸ್‌ವರ್ಡ್, OTP ಅಥವಾ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ನಮೂದಿಸಬೇಡಿ.'}
+              ? 'Help improve ARJIMITRA for Karnataka citizens. Strictly do NOT enter Aadhaar, PAN, phone numbers, passwords, OTPs, or bank details.'
+              : 'ಕರ್ನಾಟಕ ನಾಗರಿಕರಿಗೆ ಅರ್ಜಿಮಿತ್ರವನ್ನು (ARJIMITRA) ಸುಧಾರಿಸಲು ಸಹಾಯ ಮಾಡಿ. ದಯವಿಟ್ಟು ಆಧಾರ್, ಪ್ಯಾನ್, ಫೋನ್ ಸಂಖ್ಯೆ, ಪಾಸ್‌ವರ್ಡ್, OTP ಅಥವಾ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ನಮೂದಿಸಬೇಡಿ.'}
           </p>
         </div>
 

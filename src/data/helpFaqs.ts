@@ -5,20 +5,20 @@ export const HELP_FAQS: FaqItem[] = [
     id: 'faq-non-govt',
     topic: 'general',
     question: {
-      en: 'Is REJECTFIX a Government of Karnataka website?',
-      kn: 'REJECTFIX ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ ಆಗಿದೆಯೇ?',
+      en: 'Is ARJIMITRA a Government of Karnataka website?',
+      kn: 'ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಕರ್ನಾಟಕ ಸರ್ಕಾರದ ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್ ಆಗಿದೆಯೇ?',
     },
     answer: {
-      en: 'No. REJECTFIX is an independent citizen guidance platform created to explain document checklists, rejection reasons, and official procedures in simple English and Kannada. You must always submit applications and check live status on official .gov.in portals.',
-      kn: 'ಇಲ್ಲ. REJECTFIX ಒಂದು ಸ್ವತಂತ್ರ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವೇದಿಕೆಯಾಗಿದೆ. ಅರ್ಜಿ ಸಲ್ಲಿಕೆ ಮತ್ತು ನೈಜ ಸ್ಥಿತಿ ಪರಿಶೀಲನೆಗಾಗಿ ನೀವು ಯಾವಾಗಲೂ ಅಧಿಕೃತ .gov.in ಪೋರ್ಟಲ್‌ಗಳನ್ನೇ ಬಳಸಬೇಕು.',
+      en: 'No. ARJIMITRA is an independent citizen guidance platform created to explain document checklists, rejection reasons, and official procedures in simple English and Kannada. You must always submit applications and check live status on official .gov.in portals.',
+      kn: 'ಇಲ್ಲ. ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಒಂದು ಸ್ವತಂತ್ರ ನಾಗರಿಕ ಮಾರ್ಗದರ್ಶನ ವೇದಿಕೆಯಾಗಿದೆ. ಅರ್ಜಿ ಸಲ್ಲಿಕೆ ಮತ್ತು ನೈಜ ಸ್ಥಿತಿ ಪರಿಶೀಲನೆಗಾಗಿ ನೀವು ಯಾವಾಗಲೂ ಅಧಿಕೃತ .gov.in ಪೋರ್ಟಲ್‌ಗಳನ್ನೇ ಬಳಸಬೇಕು.',
     },
   },
   {
     id: 'faq-guest-access',
     topic: 'privacy',
     question: {
-      en: 'Why does REJECTFIX not ask for login, Aadhaar, PAN, or document uploads?',
-      kn: 'REJECTFIX ನಲ್ಲಿ ಲಾಗಿನ್, ಆಧಾರ್, ಪ್ಯಾನ್ ಅಥವಾ ದಾಖಲೆ ಅಪ್‌ಲೋಡ್ ಏಕೆ ಕೇಳಲಾಗುವುದಿಲ್ಲ?',
+      en: 'Why does ARJIMITRA not ask for login, Aadhaar, PAN, or document uploads?',
+      kn: 'ಅರ್ಜಿಮಿತ್ರದಲ್ಲಿ ಲಾಗಿನ್, ಆಧಾರ್, ಪ್ಯಾನ್ ಅಥವಾ ದಾಖಲೆ ಅಪ್‌ಲೋಡ್ ಏಕೆ ಕೇಳಲಾಗುವುದಿಲ್ಲ?',
     },
     answer: {
       en: 'For citizen data protection and safety. Sensitive identifiers like Aadhaar, PAN, OTPs, passwords, and bank details should only ever be entered on verified official government websites—never on third-party informational portals.',

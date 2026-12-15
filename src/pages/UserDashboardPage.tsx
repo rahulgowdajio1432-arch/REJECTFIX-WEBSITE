@@ -74,8 +74,8 @@ export function UserDashboardPage({
           </h1>
           <p className="mx-auto max-w-lg text-sm text-slate-600">
             {lang === 'en'
-              ? 'Sign in or register for a free REJECTFIX Citizen ID to save services, view your recent guidance history, and sync your language and Karnataka district preferences.'
-              : 'ಸೇವೆಗಳನ್ನು ಉಳಿಸಲು, ಇತ್ತೀಚಿನ ಮಾರ್ಗದರ್ಶನ ಇತಿಹಾಸ ನೋಡಲು ಮತ್ತು ನಿಮ್ಮ ಜಿಲ್ಲೆ ಹಾಗೂ ಭಾಷಾ ಆದ್ಯತೆಗಳನ್ನು ಸಿಂಕ್ ಮಾಡಲು ಉಚಿತವಾಗಿ ಲಾಗಿನ್ ಅಥವಾ ನೋಂದಣಿ ಮಾಡಿ.'}
+              ? 'Sign in or register for a free ARJIMITRA Citizen ID to save services, view your recent guidance history, and sync your language and Karnataka district preferences.'
+              : 'ಸೇವೆಗಳನ್ನು ಉಳಿಸಲು, ಇತ್ತೀಚಿನ ಮಾರ್ಗದರ್ಶನ ಇತಿಹಾಸ ನೋಡಲು ಮತ್ತು ನಿಮ್ಮ ಜಿಲ್ಲೆ ಹಾಗೂ ಭಾಷಾ ಆದ್ಯತೆಗಳನ್ನು ಸಿಂಕ್ ಮಾಡಲು ಉಚಿತ ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ನಾಗರಿಕ ID ಗಾಗಿ ಲಾಗಿನ್ ಅಥವಾ ನೋಂದಣಿ ಮಾಡಿ.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <button
@@ -467,8 +467,8 @@ export function UserDashboardPage({
           </div>
           <p className="text-sm leading-relaxed text-slate-600">
             {lang === 'en'
-              ? 'Your REJECTFIX account only stores your display name, unique Citizen ID, saved service bookmarks, recent guide history, and language/district preferences.'
-              : 'ನಿಮ್ಮ REJECTFIX ಖಾತೆಯಲ್ಲಿ ಕೇವಲ ನಿಮ್ಮ ಹೆಸರು, ವಿಶಿಷ್ಟ ID, ಉಳಿಸಿದ ಸೇವೆಗಳು, ಇತ್ತೀಚಿನ ಮಾರ್ಗದರ್ಶಿ ಇತಿಹಾಸ ಮತ್ತು ಭಾಷೆ/ಜಿಲ್ಲಾ ಆಯ್ಕೆಗಳು ಮಾತ್ರ ಸಂಗ್ರಹವಾಗುತ್ತವೆ.'}
+              ? 'Your ARJIMITRA account only stores your display name, unique Citizen ID, saved service bookmarks, recent guide history, and language/district preferences.'
+              : 'ನಿಮ್ಮ ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ಖಾತೆಯಲ್ಲಿ ಕೇವಲ ನಿಮ್ಮ ಹೆಸರು, ವಿಶಿಷ್ಟ ID, ಉಳಿಸಿದ ಸೇವೆಗಳು, ಇತ್ತೀಚಿನ ಮಾರ್ಗದರ್ಶಿ ಇತಿಹಾಸ ಮತ್ತು ಭಾಷೆ/ಜಿಲ್ಲಾ ಆಯ್ಕೆಗಳು ಮಾತ್ರ ಸಂಗ್ರಹವಾಗುತ್ತವೆ.'}
           </p>
           <p className="text-xs font-medium text-[#0B1E3D]">
             {lang === 'en'

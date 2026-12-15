@@ -1,0 +1,11 @@
+<svg width="64" height="64" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="arjimitraGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1E3D" />
+      <stop offset="55%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+  </defs>
+  <path d="M18 3L5 8.2V17.4C5 25.1 10.5 31.8 18 33.8C25.5 31.8 31 25.1 31 17.4V8.2L18 3Z" fill="url(#arjimitraGrad)" />
+  <path d="M12.5 18.2L16.3 22L24 13.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
