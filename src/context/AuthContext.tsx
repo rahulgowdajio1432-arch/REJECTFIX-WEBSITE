@@ -1,5 +1,4 @@
 import {
-  GoogleAuthProvider,
   User,
   browserLocalPersistence,
   browserSessionPersistence,
@@ -9,7 +8,6 @@ import {
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut,
   updateProfile,
 } from 'firebase/auth';
@@ -75,10 +73,6 @@ interface AuthContextValue {
     preferredLang: Language,
     rememberMe: boolean
   ) => Promise<AuthResult>;
-  loginWithGoogle: (
-    preferredLang: Language,
-    rememberMe: boolean
-  ) => Promise<AuthResult>;
   sendPasswordReset: (email: string) => Promise<AuthResult>;
   resendVerificationEmail: () => Promise<AuthResult>;
   refreshAuthUser: () => Promise<void>;
@@ -121,7 +115,7 @@ function formatAuthError(err: unknown): { message: string; isProviderDisabled: b
     return {
       isProviderDisabled: true,
       message:
-        'Email/Password sign-in is not yet enabled in the Firebase Console for this project. Enable Email/Password under Authentication → Sign-in method, or use Google Sign-In / Guest Access.',
+        'Email/Password sign-in is not yet enabled in the Firebase Console for this project. Enable Email/Password under Authentication → Sign-in method, or continue with Guest Access.',
     };
   }
   if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
@@ -135,9 +129,6 @@ function formatAuthError(err: unknown): { message: string; isProviderDisabled: b
   }
   if (code === 'auth/invalid-email') {
     return { isProviderDisabled: false, message: 'Please enter a valid email address.' };
-  }
-  if (code === 'auth/popup-closed-by-user') {
-    return { isProviderDisabled: false, message: 'Sign-in window was closed before completing.' };
   }
   if (code === 'auth/too-many-requests') {
     return { isProviderDisabled: false, message: 'Too many attempts. Please wait a moment and try again.' };
@@ -309,22 +300,6 @@ export function AuthProvider({
     }
   };
 
-  const loginWithGoogle = async (
-    preferredLang: Language,
-    rememberMe: boolean
-  ): Promise<AuthResult> => {
-    try {
-      await applyPersistence(rememberMe);
-      const provider = new GoogleAuthProvider();
-      const cred = await signInWithPopup(auth, provider);
-      await loadOrCreateProfile(cred.user, preferredLang);
-      return { ok: true };
-    } catch (err) {
-      const parsed = formatAuthError(err);
-      return { ok: false, error: parsed.message };
-    }
-  };
-
   const sendPasswordReset = async (email: string): Promise<AuthResult> => {
     try {
       await sendPasswordResetEmail(auth, email.trim());
@@ -467,7 +442,6 @@ export function AuthProvider({
         enterGuestMode,
         loginWithEmail,
         registerWithEmail,
-        loginWithGoogle,
         sendPasswordReset,
         resendVerificationEmail,
         refreshAuthUser,
