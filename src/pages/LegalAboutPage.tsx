@@ -1,4 +1,4 @@
-import { Info, Scale, ShieldCheck } from 'lucide-react';
+import { Info, Scale, ShieldCheck, Sparkles } from 'lucide-react';
 import { DisclaimerBanner } from '../components/DisclaimerBanner';
 import { UI_TEXT, t } from '../i18n/translations';
 import { Language, PageId } from '../types';
@@ -7,9 +7,10 @@ interface LegalAboutPageProps {
   lang: Language;
   mode: 'about' | 'privacy' | 'terms';
   onNavigate: (page: PageId) => void;
+  onReplayWelcome?: () => void;
 }
 
-export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) {
+export function LegalAboutPage({ lang, mode, onNavigate, onReplayWelcome }: LegalAboutPageProps) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist">
@@ -63,6 +64,20 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
                 ? 'Platform Engineering & Maintenance: Powered by VR Tech Solutions.'
                 : 'ವೇದಿಕೆ ನಿರ್ಮಾಣ ಮತ್ತು ನಿರ್ವಹಣೆ: Powered by VR Tech Solutions.'}
             </p>
+            {onReplayWelcome && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={onReplayWelcome}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B1E3D] transition-colors hover:border-[#0891B2] hover:bg-cyan-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                >
+                  <Sparkles className="h-4 w-4 text-[#0891B2]" aria-hidden="true" />
+                  <span>
+                    {lang === 'en' ? 'View Welcome Intro Screen' : 'ಸ್ವಾಗತ ಪರಿಚಯ ಪರದೆಯನ್ನು ನೋಡಿ'}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </article>
       )}

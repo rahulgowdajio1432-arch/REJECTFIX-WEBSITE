@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Settings,
   ShieldCheck,
+  Sparkles,
   User as UserIcon,
 } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
@@ -27,12 +28,14 @@ interface UserDashboardPageProps {
   lang: Language;
   onNavigate: (page: PageId, targetId?: string) => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
+  onReplayWelcome?: () => void;
 }
 
 export function UserDashboardPage({
   lang,
   onNavigate,
   onOpenAuth,
+  onReplayWelcome,
 }: UserDashboardPageProps) {
   const {
     user,
@@ -92,6 +95,16 @@ export function UserDashboardPage({
             >
               {lang === 'en' ? 'Continue as Guest' : 'ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ'}
             </button>
+            {onReplayWelcome && (
+              <button
+                type="button"
+                onClick={onReplayWelcome}
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-[#0891B2] hover:bg-cyan-50/50"
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                <span>{lang === 'en' ? 'View Welcome Screen' : 'ಸ್ವಾಗತ ಪರದೆ ನೋಡಿ'}</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -447,6 +460,17 @@ export function UserDashboardPage({
                 <KeyRound className="h-3.5 w-3.5 text-[#0891B2]" />
                 <span>{lang === 'en' ? 'Send Password Reset Email' : 'ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಇಮೇಲ್ ಕಳುಹಿಸಿ'}</span>
               </button>
+
+              {onReplayWelcome && (
+                <button
+                  type="button"
+                  onClick={onReplayWelcome}
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-[#0891B2] hover:bg-cyan-50/50"
+                >
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{lang === 'en' ? 'View Welcome Intro Screen' : 'ಸ್ವಾಗತ ಪರದೆ ನೋಡಿ'}</span>
+                </button>
+              )}
 
               {settingsSaved && (
                 <span className="text-xs font-semibold text-[#0891B2]">

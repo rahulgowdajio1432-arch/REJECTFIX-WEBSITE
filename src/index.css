@@ -37,6 +37,39 @@
   }
 }
 
+@keyframes welcomeFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(6px, -16px, 0) scale(1.15);
+    opacity: 0.65;
+  }
+}
+
+@keyframes welcomePulseSoft {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+.welcome-particle {
+  animation: welcomeFloat 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.welcome-shield-halo,
+.welcome-glow-orb {
+  animation: welcomePulseSoft 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

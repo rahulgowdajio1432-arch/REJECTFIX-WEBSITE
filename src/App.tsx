@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { WelcomeIntroScreen } from './components/WelcomeIntroScreen';
 import { AuthProvider } from './context/AuthContext';
 import { DistrictsPage } from './pages/DistrictsPage';
 import { ExamsPage } from './pages/ExamsPage';
@@ -53,6 +54,13 @@ export default function App() {
   const initialRoute = parseHashRoute();
   const [activePage, setActivePage] = useState<PageId>(initialRoute.page);
   const [highlightId, setHighlightId] = useState<string | null>(initialRoute.targetId);
+  const [showWelcome, setShowWelcome] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('arjimitra_welcome_seen') !== '1';
+    } catch {
+      return true;
+    }
+  });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
 
@@ -96,6 +104,21 @@ export default function App() {
   const handleOpenAuth = (mode: 'login' | 'register') => {
     setAuthModalMode(mode);
     setAuthModalOpen(true);
+  };
+
+  const handleCompleteWelcome = (target: 'home' | 'services') => {
+    try {
+      localStorage.setItem('arjimitra_welcome_seen', '1');
+    } catch {
+      // Ignore storage quota errors
+    }
+    setShowWelcome(false);
+    handleNavigate(target);
+  };
+
+  const handleReplayWelcome = () => {
+    setShowWelcome(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const renderPage = () => {
@@ -149,14 +172,36 @@ export default function App() {
             lang={lang}
             onNavigate={handleNavigate}
             onOpenAuth={handleOpenAuth}
+            onReplayWelcome={handleReplayWelcome}
           />
         );
       case 'about':
-        return <LegalAboutPage lang={lang} mode="about" onNavigate={handleNavigate} />;
+        return (
+          <LegalAboutPage
+            lang={lang}
+            mode="about"
+            onNavigate={handleNavigate}
+            onReplayWelcome={handleReplayWelcome}
+          />
+        );
       case 'privacy':
-        return <LegalAboutPage lang={lang} mode="privacy" onNavigate={handleNavigate} />;
+        return (
+          <LegalAboutPage
+            lang={lang}
+            mode="privacy"
+            onNavigate={handleNavigate}
+            onReplayWelcome={handleReplayWelcome}
+          />
+        );
       case 'terms':
-        return <LegalAboutPage lang={lang} mode="terms" onNavigate={handleNavigate} />;
+        return (
+          <LegalAboutPage
+            lang={lang}
+            mode="terms"
+            onNavigate={handleNavigate}
+            onReplayWelcome={handleReplayWelcome}
+          />
+        );
       default:
         return (
           <HomeDashboard
@@ -171,15 +216,24 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider currentLang={lang} onSyncLang={setLang}>
-        <Layout
-          lang={lang}
-          onToggleLang={handleToggleLang}
-          activePage={activePage}
-          onNavigate={(page, targetId) => handleNavigate(page, targetId)}
-          onOpenAuth={handleOpenAuth}
-        >
-          {renderPage()}
-        </Layout>
+        {showWelcome ? (
+          <WelcomeIntroScreen
+            lang={lang}
+            onToggleLang={handleToggleLang}
+            onGetStarted={() => handleCompleteWelcome('home')}
+            onExploreServices={() => handleCompleteWelcome('services')}
+          />
+        ) : (
+          <Layout
+            lang={lang}
+            onToggleLang={handleToggleLang}
+            activePage={activePage}
+            onNavigate={(page, targetId) => handleNavigate(page, targetId)}
+            onOpenAuth={handleOpenAuth}
+          >
+            {renderPage()}
+          </Layout>
+        )}
         <AuthModal
           isOpen={authModalOpen}
           initialMode={authModalMode}
