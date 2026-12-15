@@ -76,6 +76,7 @@ interface AuthContextValue {
   profileLoading: boolean;
   syncNotice: SyncNoticeType;
   syncErrorMessage: string | null;
+  syncErrorCode: string | null;
   clearSyncError: () => void;
   isGuestMode: boolean;
   enterGuestMode: () => void;
@@ -199,6 +200,7 @@ export function AuthProvider({
   const [profileLoading, setProfileLoading] = useState(false);
   const [syncNotice, setSyncNotice] = useState<SyncNoticeType>(null);
   const [syncErrorMessage, setSyncErrorMessage] = useState<string | null>(null);
+  const [syncErrorCode, setSyncErrorCode] = useState<string | null>(null);
   const [isGuestMode, setIsGuestMode] = useState(false);
 
   const langRef = useRef<Language>(currentLang);
@@ -219,6 +221,7 @@ export function AuthProvider({
 
   const clearSyncError = useCallback(() => {
     setSyncErrorMessage(null);
+    setSyncErrorCode(null);
     setSyncNotice((prev) => (prev === 'sync-error' ? null : prev));
   }, []);
 
@@ -243,15 +246,29 @@ export function AuthProvider({
         setProfile(fallbackProfile);
         setSyncNotice('unverified');
         setSyncErrorMessage(null);
+        setSyncErrorCode(null);
         return;
       }
 
       setSyncNotice(null);
       setSyncErrorMessage(null);
+      setSyncErrorCode(null);
       setProfileLoading(true);
       const docRef = doc(db, 'users', uid);
+      let currentOp = OperationType.GET;
 
       try {
+        // Ensure the JWT ID token carries the latest email_verified & email claims before hitting Firestore rules.
+        let tokenResult = await firebaseUser.getIdTokenResult();
+        if (tokenResult.claims.email_verified !== true) {
+          await firebaseUser.getIdToken(true);
+          tokenResult = await firebaseUser.getIdTokenResult();
+        }
+        const tokenEmail =
+          typeof tokenResult.claims.email === 'string' && tokenResult.claims.email.length >= 5
+            ? tokenResult.claims.email
+            : fallbackProfile.email;
+
         const snap = await getDoc(docRef);
         if (snap.exists()) {
           const data = snap.data();
@@ -259,7 +276,7 @@ export function AuthProvider({
             uid: String(data.uid ?? uid),
             citizenCode: String(data.citizenCode ?? fallbackProfile.citizenCode),
             fullName: String(data.fullName ?? fallbackProfile.fullName),
-            email: String(data.email ?? fallbackProfile.email),
+            email: String(data.email ?? tokenEmail),
             preferredLang: data.preferredLang === 'kn' ? 'kn' : 'en',
             preferredDistrict: String(data.preferredDistrict ?? ''),
             savedServiceIds: Array.isArray(data.savedServiceIds)
@@ -274,23 +291,26 @@ export function AuthProvider({
             onSyncLangRef.current(loaded.preferredLang);
           }
         } else {
+          currentOp = OperationType.CREATE;
           const safeName =
             fallbackProfile.fullName.length >= 2
               ? fallbackProfile.fullName
               : 'Karnataka Citizen';
           const newDoc = {
             ...fallbackProfile,
+            email: tokenEmail,
             fullName: safeName,
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           };
           await setDoc(docRef, newDoc);
-          setProfile({ ...fallbackProfile, fullName: safeName });
+          setProfile({ ...fallbackProfile, email: tokenEmail, fullName: safeName });
         }
       } catch (err) {
-        logSafeFirestoreError(err, OperationType.GET, 'users');
+        const safeErr = logSafeFirestoreError(err, currentOp, 'users');
         setProfile(fallbackProfile);
         setSyncNotice('sync-error');
+        setSyncErrorCode(`${safeErr.operationType}:${safeErr.code}`);
         setSyncErrorMessage(
           langRef.current === 'en'
             ? 'Could not sync your cloud profile right now. Offline/local view is active.'
@@ -314,6 +334,7 @@ export function AuthProvider({
         setProfile(null);
         setSyncNotice(null);
         setSyncErrorMessage(null);
+        setSyncErrorCode(null);
       }
     });
     return unsub;
@@ -429,6 +450,9 @@ export function AuthProvider({
     try {
       await auth.currentUser.reload();
       const refreshed = auth.currentUser;
+      if (refreshed.emailVerified) {
+        await refreshed.getIdToken(true);
+      }
       setUser(refreshed);
       await loadOrCreateProfile(refreshed, langRef.current, false);
       return {
@@ -448,6 +472,7 @@ export function AuthProvider({
       setProfile(null);
       setSyncNotice(null);
       setSyncErrorMessage(null);
+      setSyncErrorCode(null);
     }
   };
 
@@ -549,11 +574,13 @@ export function AuthProvider({
         updatedAt: serverTimestamp(),
       });
       setSyncErrorMessage(null);
+      setSyncErrorCode(null);
       return true;
     } catch (err) {
-      logSafeFirestoreError(err, OperationType.UPDATE, 'users');
+      const safeErr = logSafeFirestoreError(err, OperationType.UPDATE, 'users');
       setProfile(prevProfile);
       setSyncNotice('sync-error');
+      setSyncErrorCode(`${safeErr.operationType}:${safeErr.code}`);
       setSyncErrorMessage(
         langRef.current === 'en'
           ? 'Could not save service bookmark to cloud. Your previous saved list has been restored.'
@@ -584,9 +611,10 @@ export function AuthProvider({
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
-        logSafeFirestoreError(err, OperationType.UPDATE, 'users');
+        const safeErr = logSafeFirestoreError(err, OperationType.UPDATE, 'users');
         setProfile(prevProfile);
         setSyncNotice('sync-error');
+        setSyncErrorCode(`${safeErr.operationType}:${safeErr.code}`);
         setSyncErrorMessage(
           langRef.current === 'en'
             ? 'Could not update recent history in cloud right now.'
@@ -658,9 +686,10 @@ export function AuthProvider({
         updatedAt: serverTimestamp(),
       });
       setSyncErrorMessage(null);
+      setSyncErrorCode(null);
       return { ok: true };
     } catch (err) {
-      logSafeFirestoreError(err, OperationType.UPDATE, 'users');
+      const safeErr = logSafeFirestoreError(err, OperationType.UPDATE, 'users');
       setProfile(prevProfile);
       if (updates.preferredLang && updates.preferredLang !== prevLang) {
         onSyncLangRef.current(prevLang);
@@ -670,6 +699,7 @@ export function AuthProvider({
           ? 'Could not save settings to cloud. Your previous settings were restored.'
           : 'ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಕ್ಲೌಡ್‌ಗೆ ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಹಿಂದಿನ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸಲಾಗಿದೆ.';
       setSyncNotice('sync-error');
+      setSyncErrorCode(`${safeErr.operationType}:${safeErr.code}`);
       setSyncErrorMessage(msg);
       return { ok: false, error: msg };
     }
@@ -684,6 +714,7 @@ export function AuthProvider({
         profileLoading,
         syncNotice,
         syncErrorMessage,
+        syncErrorCode,
         clearSyncError,
         isGuestMode,
         enterGuestMode,

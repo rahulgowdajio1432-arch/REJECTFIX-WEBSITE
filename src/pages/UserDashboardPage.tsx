@@ -46,6 +46,7 @@ export function UserDashboardPage({
     profile,
     syncNotice,
     syncErrorMessage,
+    syncErrorCode,
     clearSyncError,
     logout,
     deleteCitizenAccount,
@@ -324,7 +325,14 @@ export function UserDashboardPage({
         >
           <div className="flex items-start gap-2.5 text-xs sm:text-sm text-red-900">
             <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{syncErrorMessage}</span>
+            <div className="space-y-1">
+              <span>{syncErrorMessage}</span>
+              {import.meta.env.DEV && syncErrorCode && (
+                <p className="font-mono text-[11px] text-red-700">
+                  DEV diagnostic: {syncErrorCode}
+                </p>
+              )}
+            </div>
           </div>
           <button
             type="button"

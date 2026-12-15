@@ -82,10 +82,12 @@ export function logSafeFirestoreError(
   operationType: OperationType,
   collection: string
 ): SafeFirestoreError {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error
-      ? String((error as { code?: unknown }).code)
-      : 'firestore/operation-failed';
+  let code = 'firestore/operation-failed';
+  if (typeof error === 'object' && error !== null && 'code' in error && (error as { code?: unknown }).code) {
+    code = String((error as { code?: unknown }).code).slice(0, 64);
+  } else if (error instanceof Error && /offline/i.test(error.message)) {
+    code = 'unavailable';
+  }
 
   const summary: SafeFirestoreError = {
     code,
@@ -94,7 +96,7 @@ export function logSafeFirestoreError(
   };
 
   if (import.meta.env.DEV) {
-    console.warn('[ARJIMITRA Firestore]', summary.operationType, summary.collection, summary.code);
+    console.warn('[ARJIMITRA Firestore]', `${summary.operationType}:${summary.collection}`, summary.code);
   }
 
   return summary;
