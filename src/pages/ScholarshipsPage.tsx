@@ -84,7 +84,7 @@ export function ScholarshipsPage({
       <DisclaimerBanner lang={lang} compact />
 
       {!focusedId && (
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
             return (
@@ -94,7 +94,7 @@ export function ScholarshipsPage({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCategory(cat)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                className={`min-h-[38px] rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
                   active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
                 }`}
               >
@@ -109,7 +109,7 @@ export function ScholarshipsPage({
         {filtered.map((item) => (
           <article
             key={item.id}
-            className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
+            className={`rounded-xl border bg-white p-4 sm:p-6 space-y-5 ${
               focusedId === item.id ? 'border-[#0891B2]' : 'border-slate-200'
             }`}
           >
@@ -134,7 +134,7 @@ export function ScholarshipsPage({
                   {t(item.amountOrBenefit, lang)}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full md:w-auto">
                 <ExternalPortalButton
                   url={item.officialPortalUrl}
                   label={item.officialPortalName}
@@ -143,7 +143,7 @@ export function ScholarshipsPage({
                 <button
                   type="button"
                   onClick={() => { window.location.hash = 'status'; }}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-sm font-semibold text-[#0B1E3D] hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B1E3D] text-center hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                 >
                   {lang === 'en' ? 'Check Application Status' : 'ಅರ್ಜಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}
                 </button>

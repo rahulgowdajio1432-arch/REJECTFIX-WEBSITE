@@ -100,6 +100,20 @@ export function Layout({
     return () => document.removeEventListener('mousedown', onDocClick);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const handleSelectPage = (page: PageId) => {
     onNavigate(page);
     setMobileMenuOpen(false);
@@ -141,22 +155,22 @@ export function Layout({
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col">
       {/* Premium Sticky Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-6">
+        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-2 sm:gap-4">
           {/* Left: Mobile Drawer Button + Brand Logo */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-[#0B1E3D] hover:bg-slate-50 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+              className="flex h-10 w-10 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-200 text-[#0B1E3D] hover:bg-slate-50 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] shrink-0"
             >
               <Menu className="h-5 w-5" />
             </button>
             <button
               type="button"
               onClick={() => handleSelectPage('home')}
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded-lg"
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded-lg min-h-[40px] flex items-center"
             >
               <BrandLogo darkText />
             </button>
@@ -186,15 +200,16 @@ export function Layout({
           </nav>
 
           {/* Right: Language Switch + Auth / Profile Menu */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onToggleLang}
               aria-label={lang === 'en' ? 'Switch language to Kannada' : 'Switch language to English'}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#0B1E3D] transition-colors hover:border-[#0891B2] hover:bg-cyan-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[40px] items-center gap-1 sm:gap-1.5 rounded-lg border border-slate-200 bg-white px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#0B1E3D] transition-colors hover:border-[#0891B2] hover:bg-cyan-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
             >
-              <Languages className="h-4 w-4 text-[#0891B2]" aria-hidden="true" />
-              <span>{lang === 'en' ? 'ಕನ್ನಡ' : 'English'}</span>
+              <Languages className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#0891B2] shrink-0" aria-hidden="true" />
+              <span className="sm:hidden">{lang === 'en' ? 'ಕನ್ನಡ' : 'EN'}</span>
+              <span className="hidden sm:inline">{lang === 'en' ? 'ಕನ್ನಡ' : 'English'}</span>
             </button>
 
             {user && profile ? (
@@ -204,7 +219,7 @@ export function Layout({
                   onClick={() => setProfileMenuOpen((prev) => !prev)}
                   aria-expanded={profileMenuOpen}
                   aria-haspopup="menu"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-[#0B1E3D] px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 sm:gap-2 rounded-lg border border-slate-200 bg-[#0B1E3D] px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#06B6D4] text-[11px] font-bold text-[#0B1E3D]">
                     {profile.fullName.charAt(0).toUpperCase()}
@@ -267,10 +282,11 @@ export function Layout({
               <button
                 type="button"
                 onClick={() => onOpenAuth('login')}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0B1E3D] to-[#1D4ED8] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#0B1E3D] to-[#1D4ED8] px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap shrink-0"
               >
-                <LogIn className="h-4 w-4" aria-hidden="true" />
-                <span>{t(UI_TEXT.actions.loginRegister, lang)}</span>
+                <LogIn className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">{lang === 'en' ? 'Login' : 'ಲಾಗಿನ್'}</span>
+                <span className="hidden sm:inline">{t(UI_TEXT.actions.loginRegister, lang)}</span>
               </button>
             )}
           </div>
@@ -350,7 +366,7 @@ export function Layout({
                   <button
                     type="button"
                     onClick={() => handleSelectPage('dashboard')}
-                    className={`flex min-h-[40px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium ${
+                    className={`flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium ${
                       activePage === 'dashboard'
                         ? 'bg-[#0891B2] text-white'
                         : 'text-slate-200 hover:bg-white/10'
@@ -359,21 +375,50 @@ export function Layout({
                     <UserIcon className="h-4 w-4 shrink-0" />
                     <span>{t(UI_TEXT.nav.dashboard, lang)}</span>
                   </button>
+                  {!user ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenAuth('login');
+                      }}
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-lg bg-[#0891B2]/20 border border-cyan-400/30 px-3 py-2 text-left text-sm font-semibold text-cyan-200 hover:bg-[#0891B2]/30"
+                    >
+                      <LogIn className="h-4 w-4 shrink-0" />
+                      <span>{t(UI_TEXT.actions.loginRegister, lang)}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        void logout();
+                      }}
+                      className="flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-red-300 hover:bg-white/10"
+                    >
+                      <LogOut className="h-4 w-4 shrink-0" />
+                      <span>{t(UI_TEXT.actions.logout, lang)}</span>
+                    </button>
+                  )}
                 </div>
                 {renderNavSection(UI_TEXT.navGroups.legal, LEGAL_NAV)}
               </nav>
+              <div className="border-t border-white/10 px-4 py-3 text-[11px] text-slate-300 space-y-1">
+                <p className="font-medium text-cyan-300">{t(UI_TEXT.actions.guestModeLabel, lang)}</p>
+                <p className="text-slate-400 leading-snug">{t(UI_TEXT.nonGovtShort, lang)}</p>
+              </div>
             </aside>
           </div>
         )}
 
         {/* Main Viewport + Footer */}
         <div className="flex-1 flex flex-col min-w-0">
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <div className="mx-auto max-w-[1200px]">{children}</div>
+          <main className="flex-1 px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+            <div className="mx-auto max-w-[1200px] min-w-0">{children}</div>
           </main>
 
-          <footer className="border-t border-slate-200 bg-white px-4 py-8 sm:px-6 lg:px-8">
-            <div className="mx-auto max-w-[1200px] flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+          <footer className="border-t border-slate-200 bg-white px-4 py-7 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-[1200px] flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
               <div className="max-w-xl space-y-2">
                 <BrandLogo darkText />
                 <p className="text-xs font-semibold text-[#1D4ED8]">
@@ -387,32 +432,32 @@ export function Layout({
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">
                 <button
                   type="button"
                   onClick={() => handleSelectPage('about')}
-                  className="hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
                 >
                   {t(UI_TEXT.nav.about, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSelectPage('privacy')}
-                  className="hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
                 >
                   {t(UI_TEXT.nav.privacy, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSelectPage('terms')}
-                  className="hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
                 >
                   {t(UI_TEXT.nav.terms, lang)}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSelectPage('help')}
-                  className="hover:text-[#0891B2] transition-colors whitespace-nowrap"
+                  className="inline-flex min-h-[40px] items-center py-1.5 hover:text-[#0891B2] transition-colors whitespace-nowrap"
                 >
                   {t(UI_TEXT.nav.help, lang)}
                 </button>

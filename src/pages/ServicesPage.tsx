@@ -117,11 +117,11 @@ export function ServicesPage({
         <DisclaimerBanner lang={lang} compact />
 
         {/* 1. Service Information Header */}
-        <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0B1E3D] to-[#1E3A8A] p-6 sm:p-8 text-white space-y-4">
+        <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0B1E3D] to-[#1E3A8A] p-4 sm:p-8 text-white space-y-4">
           <p className="text-xs font-medium text-cyan-300">
             {t(UI_TEXT.nav.services, lang)} / {t(CATEGORY_LABELS[activeService.category], lang)} · {t(activeService.department, lang)}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+          <h1 className="font-display text-xl sm:text-3xl font-bold text-white">
             {t(activeService.name, lang)}
           </h1>
           <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-slate-200">
@@ -140,7 +140,7 @@ export function ServicesPage({
           </div>
 
           {/* 5. Official Apply Link & 6. Check Application Status Link */}
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-2">
             <ExternalPortalButton
               url={activeService.officialPortalUrl}
               label={`${t(UI_TEXT.actions.openOfficialPortal, lang)} (${activeService.officialPortalName})`}
@@ -151,14 +151,14 @@ export function ServicesPage({
                 href={activeService.statusCheckUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-sm font-medium text-white hover:bg-white/20 whitespace-nowrap"
+                className="inline-flex min-h-[44px] w-full sm:w-auto max-w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-xs sm:text-sm font-medium text-white text-center hover:bg-white/20"
               >
-                <span>
+                <span className="min-w-0 break-words leading-snug">
                   {activeService.statusCheckLabel
                     ? t(activeService.statusCheckLabel, lang)
                     : t(UI_TEXT.actions.checkStatusOfficial, lang)}
                 </span>
-                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             )}
           </div>
@@ -167,7 +167,7 @@ export function ServicesPage({
         {/* 2. Eligibility & 3. Required Documents */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6 space-y-6">
-            <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+            <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
               <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
                 01. {t(UI_TEXT.labels.eligibility, lang)}
               </h2>
@@ -178,7 +178,7 @@ export function ServicesPage({
               </ul>
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+            <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
               <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
                 02. {t(UI_TEXT.labels.applicationSteps, lang)}
               </h2>
@@ -204,7 +204,7 @@ export function ServicesPage({
               title={`03. ${t(UI_TEXT.labels.documentsChecklist, lang)}`}
             />
 
-            <section className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-6 space-y-3">
+            <section className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 sm:p-6 space-y-3">
               <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
                 04. {lang === 'en' ? 'Rejection Reasons & Solutions' : 'ತಿರಸ್ಕಾರ ಕಾರಣಗಳು ಮತ್ತು ಪರಿಹಾರಗಳು'}
               </h2>
@@ -261,11 +261,11 @@ export function ServicesPage({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={lang === 'en' ? 'Search Income, Caste, e-Khata, Ration Card...' : 'ಆದಾಯ, ಜಾತಿ, ಇ-ಖಾತಾ, ರೇಷನ್ ಕಾರ್ಡ್ ಹುಡುಕಿ...'}
-            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist">
           {CATEGORIES.map((cat) => {
             const active = category === cat;
             return (
@@ -275,7 +275,7 @@ export function ServicesPage({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCategory(cat)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                className={`min-h-[38px] rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
                   active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
                 }`}
               >
@@ -297,11 +297,11 @@ export function ServicesPage({
             return (
               <article
                 key={srv.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 sm:p-6 transition-colors hover:border-[#0891B2]"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:p-6 transition-colors hover:border-[#0891B2]"
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 min-w-0">
                       {t(CATEGORY_LABELS[srv.category], lang)} · {t(srv.department, lang)}
                     </p>
                     <button
@@ -314,7 +314,7 @@ export function ServicesPage({
                         void toggleSavedService(srv.id);
                       }}
                       aria-label={isSaved ? 'Remove from saved services' : 'Save service'}
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-50 hover:text-[#0891B2]"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-[#0891B2] -mr-2 -mt-2"
                     >
                       <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-[#0891B2] text-[#0891B2]' : ''}`} />
                     </button>
@@ -331,11 +331,11 @@ export function ServicesPage({
                   </p>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+                <div className="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => openService(srv.id)}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#16325C] whitespace-nowrap"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs sm:text-sm font-semibold text-white text-center hover:bg-[#16325C]"
                   >
                     {t(UI_TEXT.actions.viewChecklist, lang)}
                   </button>

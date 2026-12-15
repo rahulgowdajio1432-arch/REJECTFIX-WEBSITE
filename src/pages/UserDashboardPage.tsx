@@ -65,7 +65,7 @@ export function UserDashboardPage({
     return (
       <div className="space-y-6">
         <DisclaimerBanner lang={lang} />
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 text-center space-y-4">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-50 text-[#0891B2]">
             <UserIcon className="h-7 w-7" />
           </span>
@@ -77,18 +77,18 @@ export function UserDashboardPage({
               ? 'Sign in or register for a free ARJIMITRA Citizen ID to save services, view your recent guidance history, and sync your language and Karnataka district preferences.'
               : 'ಸೇವೆಗಳನ್ನು ಉಳಿಸಲು, ಇತ್ತೀಚಿನ ಮಾರ್ಗದರ್ಶನ ಇತಿಹಾಸ ನೋಡಲು ಮತ್ತು ನಿಮ್ಮ ಜಿಲ್ಲೆ ಹಾಗೂ ಭಾಷಾ ಆದ್ಯತೆಗಳನ್ನು ಸಿಂಕ್ ಮಾಡಲು ಉಚಿತ ಅರ್ಜಿಮಿತ್ರ (ARJIMITRA) ನಾಗರಿಕ ID ಗಾಗಿ ಲಾಗಿನ್ ಅಥವಾ ನೋಂದಣಿ ಮಾಡಿ.'}
           </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 pt-2">
             <button
               type="button"
               onClick={() => onOpenAuth('login')}
-              className="min-h-[44px] rounded-xl bg-[#0B1E3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#16325C]"
+              className="min-h-[44px] w-full sm:w-auto rounded-xl bg-[#0B1E3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#16325C]"
             >
               {t(UI_TEXT.actions.loginRegister, lang)}
             </button>
             <button
               type="button"
               onClick={() => onNavigate('services')}
-              className="min-h-[44px] rounded-xl border border-slate-200 px-6 py-2.5 text-sm font-semibold text-[#0B1E3D] hover:bg-slate-50"
+              className="min-h-[44px] w-full sm:w-auto rounded-xl border border-slate-200 px-6 py-2.5 text-sm font-semibold text-[#0B1E3D] hover:bg-slate-50"
             >
               {lang === 'en' ? 'Continue as Guest' : 'ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ'}
             </button>
@@ -216,29 +216,29 @@ export function UserDashboardPage({
       )}
 
       {/* Profile Header Card */}
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0B1E3D] via-[#122D5B] to-[#0E4A7B] p-6 sm:p-8 text-white">
+      <section className="rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0B1E3D] via-[#122D5B] to-[#0E4A7B] p-4 sm:p-8 text-white">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-cyan-400/20 border border-cyan-300/30 font-display text-xl font-bold text-cyan-200">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-cyan-400/20 border border-cyan-300/30 font-display text-lg sm:text-xl font-bold text-cyan-200">
               {profile.fullName.charAt(0).toUpperCase()}
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <p className="text-xs text-cyan-200">
                 {lang === 'en' ? 'Welcome back,' : 'ಸ್ವಾಗತ,'}
               </p>
-              <h1 className="font-display text-2xl font-bold text-white">
+              <h1 className="font-display text-xl sm:text-2xl font-bold text-white truncate">
                 {profile.fullName}
               </h1>
-              <p className="text-xs text-slate-300">{profile.email}</p>
+              <p className="text-xs text-slate-300 break-all">{profile.email}</p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-2.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3">
+            <div className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-md px-4 py-2.5 w-full sm:w-auto">
               <p className="text-[11px] text-cyan-200">
                 {lang === 'en' ? 'Unique User ID' : 'ವಿಶಿಷ್ಟ ಬಳಕೆದಾರ ID'}
               </p>
-              <div className="mt-0.5 flex items-center gap-2">
+              <div className="mt-0.5 flex items-center justify-between sm:justify-start gap-2">
                 <span className="font-mono text-sm font-semibold text-white tabular-nums">
                   {profile.citizenCode}
                 </span>
@@ -246,9 +246,9 @@ export function UserDashboardPage({
                   type="button"
                   onClick={handleCopyId}
                   aria-label="Copy Unique User ID"
-                  className="rounded p-1 text-cyan-200 hover:bg-white/10 hover:text-white"
+                  className="flex h-9 w-9 items-center justify-center rounded text-cyan-200 hover:bg-white/10 hover:text-white"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -256,7 +256,7 @@ export function UserDashboardPage({
             <button
               type="button"
               onClick={() => void logout()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
             >
               <LogOut className="h-4 w-4" />
               <span>{t(UI_TEXT.actions.logout, lang)}</span>
@@ -267,7 +267,7 @@ export function UserDashboardPage({
 
       {/* Saved Services & Recently Viewed Guides */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Bookmark className="h-5 w-5 text-[#0891B2]" />
@@ -302,7 +302,7 @@ export function UserDashboardPage({
                   <button
                     type="button"
                     onClick={() => onNavigate('services', srv.id)}
-                    className="text-left group min-w-0"
+                    className="flex-1 min-w-0 min-h-[44px] text-left group"
                   >
                     <p className="text-sm font-semibold text-[#0B1E3D] group-hover:text-[#0891B2] truncate">
                       {t(srv.name, lang)}
@@ -312,7 +312,7 @@ export function UserDashboardPage({
                   <button
                     type="button"
                     onClick={() => void toggleSavedService(srv.id)}
-                    className="text-xs font-medium text-slate-500 hover:text-red-600 shrink-0"
+                    className="inline-flex min-h-[40px] items-center rounded-lg px-2.5 text-xs font-medium text-slate-500 hover:bg-red-50 hover:text-red-600 shrink-0"
                   >
                     {lang === 'en' ? 'Remove' : 'ತೆಗೆಯಿರಿ'}
                   </button>
@@ -322,15 +322,15 @@ export function UserDashboardPage({
           )}
         </section>
 
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <section className="lg:col-span-6 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div className="flex items-center gap-2">
-              <Clock className="h-5 w-5 text-[#0891B2]" />
+            <div className="flex items-center gap-2 min-w-0">
+              <Clock className="h-5 w-5 shrink-0 text-[#0891B2]" />
               <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
                 {lang === 'en' ? 'Recently Viewed Services & Guides' : 'ಇತ್ತೀಚೆಗೆ ನೋಡಿದ ಸೇವೆಗಳು ಮತ್ತು ಮಾರ್ಗದರ್ಶಿಗಳು'}
               </h2>
             </div>
-            <span className="font-mono text-xs text-slate-500 tabular-nums">
+            <span className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
               {recentItems.length}
             </span>
           </div>
@@ -344,11 +344,11 @@ export function UserDashboardPage({
           ) : (
             <ul className="divide-y divide-slate-100">
               {recentItems.map((item) => (
-                <li key={`${item.page}-${item.id}`} className="py-2.5">
+                <li key={`${item.page}-${item.id}`} className="py-2">
                   <button
                     type="button"
                     onClick={() => onNavigate(item.page, item.id)}
-                    className="flex w-full items-center justify-between gap-3 text-left group"
+                    className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left group"
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#0B1E3D] group-hover:text-[#0891B2] truncate">
@@ -369,7 +369,7 @@ export function UserDashboardPage({
 
       {/* Account Settings + Privacy Assurance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <section className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <Settings className="h-5 w-5 text-[#0891B2]" />
             <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
@@ -390,7 +390,7 @@ export function UserDashboardPage({
                   maxLength={80}
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                  className="h-11 w-full rounded-lg border border-slate-200 px-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                 />
               </div>
 
@@ -402,7 +402,7 @@ export function UserDashboardPage({
                   id="dash-lang"
                   value={langInput}
                   onChange={(e) => setLangInput(e.target.value as Language)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                 >
                   <option value="en">English</option>
                   <option value="kn">ಕನ್ನಡ (Kannada)</option>
@@ -418,7 +418,7 @@ export function UserDashboardPage({
                 id="dash-district"
                 value={districtInput}
                 onChange={(e) => setDistrictInput(e.target.value)}
-                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
               >
                 <option value="">
                   {lang === 'en' ? '— Select District (Optional) —' : '— ಜಿಲ್ಲೆ ಆಯ್ಕೆ ಮಾಡಿ (ಐಚ್ಛಿಕ) —'}
@@ -431,10 +431,10 @@ export function UserDashboardPage({
               </select>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 pt-1">
               <button
                 type="submit"
-                className="min-h-[42px] rounded-lg bg-[#0891B2] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0E7490]"
+                className="min-h-[44px] w-full sm:w-auto rounded-lg bg-[#0891B2] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0E7490]"
               >
                 {lang === 'en' ? 'Save Preferences' : 'ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ'}
               </button>
@@ -442,7 +442,7 @@ export function UserDashboardPage({
               <button
                 type="button"
                 onClick={() => void handlePasswordReset()}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-[#0B1E3D] hover:bg-slate-50"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-[#0B1E3D] hover:bg-slate-50"
               >
                 <KeyRound className="h-3.5 w-3.5 text-[#0891B2]" />
                 <span>{lang === 'en' ? 'Send Password Reset Email' : 'ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸುವ ಇಮೇಲ್ ಕಳುಹಿಸಿ'}</span>
@@ -458,7 +458,7 @@ export function UserDashboardPage({
           </form>
         </section>
 
-        <section className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+        <section className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-3">
           <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
             <ShieldCheck className="h-5 w-5 text-[#0891B2]" />
             <h2 className="font-display text-lg font-bold text-[#0B1E3D]">

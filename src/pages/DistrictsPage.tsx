@@ -72,11 +72,11 @@ export function DistrictsPage({ lang, highlightId }: DistrictsPageProps) {
                 ? 'Search district, headquarters, or taluk...'
                 : 'ಜಿಲ್ಲೆ, ಕೇಂದ್ರ ಅಥವಾ ತಾಲೂಕು ಹುಡುಕಿ...'
             }
-            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Administrative Division Filter">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist" aria-label="Administrative Division Filter">
           {DIVISIONS.map((div) => {
             const active = division === div;
             return (
@@ -86,7 +86,7 @@ export function DistrictsPage({ lang, highlightId }: DistrictsPageProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setDivision(div)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                className={`min-h-[38px] rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
                   active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
                 }`}
               >
@@ -114,7 +114,7 @@ export function DistrictsPage({ lang, highlightId }: DistrictsPageProps) {
             return (
               <article
                 key={district.id}
-                className={`flex flex-col justify-between rounded-xl border bg-white p-5 transition-colors ${
+                className={`flex flex-col justify-between rounded-xl border bg-white p-4 sm:p-5 transition-colors ${
                   isExpanded ? 'border-[#0891B2]' : 'border-slate-200'
                 }`}
               >
@@ -161,11 +161,11 @@ export function DistrictsPage({ lang, highlightId }: DistrictsPageProps) {
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setSelectedId(isExpanded ? null : district.id)}
-                    className="text-xs font-semibold text-[#0B1E3D] hover:text-[#0891B2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded py-1"
+                    className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0B1E3D] hover:bg-slate-50 hover:text-[#0891B2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                   >
                     {isExpanded
                       ? t(UI_TEXT.actions.hideDetails, lang)

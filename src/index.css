@@ -10,6 +10,17 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    overflow-wrap: break-word;
+  }
+
+  html[lang="kn"] body {
+    line-height: 1.65;
   }
 
   h1, h2, h3, h4, .font-display {

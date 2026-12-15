@@ -199,7 +199,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
           <button
             type="button"
             onClick={() => onNavigate('dashboard')}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#16325C] whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#16325C] whitespace-nowrap shrink-0"
           >
             <LayoutDashboard className="h-3.5 w-3.5 text-cyan-300" />
             <span>{t(UI_TEXT.nav.dashboard, lang)}</span>
@@ -212,7 +212,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
       {/* Premium Navy + Royal Blue + Cyan Hero Section */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-[#0A192F] via-[#0F294A] to-[#1E3A8A] text-white shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
-          <div className="p-6 sm:p-8 lg:col-span-7 lg:p-10 flex flex-col justify-center space-y-6">
+          <div className="p-4 sm:p-8 lg:col-span-7 lg:p-10 flex flex-col justify-center space-y-5 sm:space-y-6">
             <div className="space-y-3">
               <p className="text-xs font-semibold text-cyan-300">
                 {t(UI_TEXT.tagline, lang)}
@@ -241,7 +241,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t(UI_TEXT.actions.searchPlaceholder, lang)}
-                  className="h-12 w-full rounded-xl border border-white/20 bg-white/95 backdrop-blur-md pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#06B6D4] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"
+                  className="h-12 w-full rounded-xl border border-white/20 bg-white/95 backdrop-blur-md pl-10 pr-4 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#06B6D4] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"
                 />
               </div>
 
@@ -282,7 +282,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                   key={`${sc.page}-${sc.targetId}`}
                   type="button"
                   onClick={() => onNavigate(sc.page, sc.targetId)}
-                  className="rounded-lg border border-white/15 bg-white/10 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-cyan-100 transition-colors hover:bg-white/20 hover:text-white whitespace-nowrap"
+                  className="min-h-[38px] rounded-lg border border-white/15 bg-white/10 backdrop-blur-md px-3 py-1.5 text-xs font-medium text-cyan-100 transition-colors hover:bg-white/20 hover:text-white"
                 >
                   {t(sc.label, lang)}
                 </button>
@@ -290,19 +290,19 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
             </div>
 
             {/* Primary & Secondary Hero Actions */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigate('rejections')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#06B6D4] px-5 py-2.5 text-sm font-semibold text-[#0A192F] transition-colors hover:bg-[#22D3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#06B6D4] px-5 py-2.5 text-sm font-semibold text-[#0A192F] text-center transition-colors hover:bg-[#22D3EE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <span>{t(UI_TEXT.home.ctaPrimary, lang)}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('status')}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] whitespace-nowrap shrink-0"
+                className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-white text-center transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4]"
               >
                 <span>{t(UI_TEXT.home.ctaSecondary, lang)}</span>
               </button>
@@ -310,7 +310,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                 <button
                   type="button"
                   onClick={() => onOpenAuth('register')}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-cyan-300/40 bg-transparent px-4 py-2.5 text-sm font-semibold text-cyan-200 transition-colors hover:bg-white/10 whitespace-nowrap shrink-0"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-cyan-300/40 bg-transparent px-4 py-2.5 text-sm font-semibold text-cyan-200 text-center transition-colors hover:bg-white/10"
                 >
                   <span>{t(UI_TEXT.actions.loginRegister, lang)}</span>
                 </button>
@@ -319,7 +319,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
           </div>
 
           {/* Right Media Column */}
-          <div className="relative min-h-[240px] lg:col-span-5 bg-[#122B54]">
+          <div className="relative min-h-[190px] sm:min-h-[240px] max-h-[240px] lg:max-h-none lg:col-span-5 bg-[#122B54]">
             {!heroImgFailed ? (
               <img
                 src={civicHeroImg}
@@ -329,7 +329,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                 className="h-full w-full object-cover lg:h-full"
               />
             ) : (
-              <div className="flex h-full min-h-[240px] items-center justify-center p-8 text-center">
+              <div className="flex h-full min-h-[190px] items-center justify-center p-8 text-center">
                 <div className="space-y-2">
                   <Building2 className="mx-auto h-10 w-10 text-cyan-300" aria-hidden="true" />
                   <p className="font-display text-lg font-semibold text-white">Karnataka Civic Guidance</p>
@@ -342,19 +342,19 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
 
         {/* Full-Width 4-Column KPI Strip */}
         <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 bg-[#0A192F]/70 backdrop-blur-md">
-          <div className="border-b lg:border-b-0 border-r border-white/10 px-5 py-4">
+          <div className="border-b lg:border-b-0 border-r border-white/10 px-3.5 sm:px-5 py-3.5 sm:py-4">
             <p className="font-mono text-2xl font-semibold text-white tabular-nums">31</p>
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.districts, lang)}</p>
           </div>
-          <div className="border-b lg:border-b-0 lg:border-r border-white/10 px-5 py-4">
+          <div className="border-b lg:border-b-0 lg:border-r border-white/10 px-3.5 sm:px-5 py-3.5 sm:py-4">
             <p className="font-mono text-2xl font-semibold text-white tabular-nums">8+</p>
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.services, lang)}</p>
           </div>
-          <div className="border-r border-white/10 px-5 py-4">
+          <div className="border-r border-white/10 px-3.5 sm:px-5 py-3.5 sm:py-4">
             <p className="font-mono text-2xl font-semibold text-cyan-300 tabular-nums">6</p>
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.rejectionGuides, lang)}</p>
           </div>
-          <div className="px-5 py-4">
+          <div className="px-3.5 sm:px-5 py-3.5 sm:py-4">
             <p className="font-mono text-2xl font-semibold text-white tabular-nums">0</p>
             <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.guestAccess, lang)}</p>
           </div>
@@ -413,7 +413,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
 
       {/* Spotlight Section: Common Rejection Fixes + Safety Commitment */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
               {t(UI_TEXT.home.spotlightTitle, lang)}
@@ -421,7 +421,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
             <button
               type="button"
               onClick={() => onNavigate('rejections')}
-              className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
+              className="inline-flex min-h-[36px] items-center text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
             >
               {t(UI_TEXT.actions.exploreAll, lang)}
             </button>
@@ -433,9 +433,9 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                 <button
                   type="button"
                   onClick={() => onNavigate('rejections', guide.id)}
-                  className="flex w-full items-start justify-between gap-4 text-left group rounded"
+                  className="flex min-h-[44px] w-full items-start justify-between gap-3 text-left group rounded"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <p className="text-sm font-semibold text-[#0B1E3D] group-hover:text-[#0891B2] transition-colors">
                       {t(guide.remarkTitle, lang)}
                     </p>
@@ -449,7 +449,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
         </div>
 
         {/* Citizen Safety & Privacy Card */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <ShieldCheck className="h-5 w-5 text-[#0891B2] shrink-0" aria-hidden="true" />
             <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
@@ -487,7 +487,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
 
       {/* Latest Government Notifications + FAQs Preview */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Bell className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
@@ -498,7 +498,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
             <button
               type="button"
               onClick={() => onNavigate('notifications')}
-              className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
+              className="inline-flex min-h-[36px] items-center text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
             >
               {t(UI_TEXT.actions.exploreAll, lang)}
             </button>
@@ -508,7 +508,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
             {NOTIFICATIONS_DATA.slice(0, 3).map((item) => (
               <article
                 key={item.id}
-                className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-2"
+                className="rounded-lg border border-slate-200 bg-slate-50/50 p-3.5 sm:p-4 space-y-2"
               >
                 <p className="text-xs text-slate-500">
                   {item.officialSource} · {item.dateLabel}
@@ -520,7 +520,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
                   href={item.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
+                  className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
                 >
                   <span>{t(UI_TEXT.actions.openOfficialPortal, lang)}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -530,7 +530,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <HelpCircle className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
@@ -541,7 +541,7 @@ export function HomeDashboard({ lang, onNavigate, onOpenAuth }: HomeDashboardPro
             <button
               type="button"
               onClick={() => onNavigate('help')}
-              className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
+              className="inline-flex min-h-[36px] items-center text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
             >
               {t(UI_TEXT.actions.exploreAll, lang)}
             </button>

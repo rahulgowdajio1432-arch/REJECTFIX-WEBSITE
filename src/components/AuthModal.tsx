@@ -129,15 +129,15 @@ export function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1E3D]/70 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-[#0B1E3D]/70 backdrop-blur-sm overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Citizen Account Authentication"
     >
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden my-8">
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl overflow-hidden my-auto">
         {/* Top Navy Header Strip */}
-        <div className="bg-gradient-to-r from-[#0B1E3D] via-[#133163] to-[#0E4A7B] px-6 py-5 text-white flex items-center justify-between">
-          <div>
+        <div className="bg-gradient-to-r from-[#0B1E3D] via-[#133163] to-[#0E4A7B] px-5 py-4 sm:px-6 sm:py-5 text-white flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <BrandLogo darkText={false} />
             <p className="mt-1 text-xs text-cyan-200">
               {lang === 'en'
@@ -149,13 +149,13 @@ export function AuthModal({
             type="button"
             onClick={handleClose}
             aria-label="Close authentication modal"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-200 hover:bg-white/10 hover:text-white"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-200 hover:bg-white/10 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-4 sm:space-y-5">
           {/* Mode Tabs */}
           {mode !== 'forgot' && (
             <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
@@ -168,7 +168,7 @@ export function AuthModal({
                   setError(null);
                   setInfoMessage(null);
                 }}
-                className={`rounded-md py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-[40px] rounded-md py-2 text-xs sm:text-sm font-semibold transition-colors ${
                   mode === 'login' ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600'
                 }`}
               >
@@ -183,7 +183,7 @@ export function AuthModal({
                   setError(null);
                   setInfoMessage(null);
                 }}
-                className={`rounded-md py-2 text-xs font-semibold transition-colors ${
+                className={`min-h-[40px] rounded-md py-2 text-xs sm:text-sm font-semibold transition-colors ${
                   mode === 'register' ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600'
                 }`}
               >
@@ -207,7 +207,7 @@ export function AuthModal({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder={lang === 'en' ? 'e.g., Arjun Gowda' : 'ಉದಾ: ಅರ್ಜುನ್ ಗೌಡ'}
-                    className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                    className="h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                   />
                 </div>
               </div>
@@ -226,7 +226,7 @@ export function AuthModal({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                  className="h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export function AuthModal({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                    className="h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                   />
                 </div>
               </div>
@@ -267,15 +267,15 @@ export function AuthModal({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="h-10 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                    className="h-11 w-full rounded-lg border border-slate-200 pl-9 pr-3 text-base sm:text-sm focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                   />
                 </div>
               </div>
             )}
 
             {mode !== 'forgot' && (
-              <div className="flex items-center justify-between text-xs pt-0.5">
-                <label className="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+                <label className="inline-flex min-h-[40px] items-center gap-2 text-slate-600 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={rememberMe}
@@ -293,7 +293,7 @@ export function AuthModal({
                       setError(null);
                       setInfoMessage(null);
                     }}
-                    className="font-semibold text-[#0891B2] hover:underline"
+                    className="min-h-[40px] px-1 font-semibold text-[#0891B2] hover:underline"
                   >
                     {lang === 'en' ? 'Forgot Password?' : 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?'}
                   </button>
@@ -358,7 +358,7 @@ export function AuthModal({
                   setError(null);
                   setInfoMessage(null);
                 }}
-                className="w-full text-center text-xs font-semibold text-[#0891B2] hover:underline py-1"
+                className="min-h-[40px] w-full text-center text-xs font-semibold text-[#0891B2] hover:underline py-2"
               >
                 {lang === 'en' ? 'Back to Login' : 'ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ'}
               </button>
@@ -369,7 +369,7 @@ export function AuthModal({
             <button
               type="button"
               onClick={handleGuest}
-              className="w-full rounded-lg border border-slate-200 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="min-h-[44px] w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
               {lang === 'en' ? 'Continue as Guest (No Account Required)' : 'ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ (ಖಾತೆ ಅಗತ್ಯವಿಲ್ಲ)'}
             </button>

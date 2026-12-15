@@ -83,8 +83,8 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
 
       {/* Official Helplines Table */}
       <section className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-        <div className="flex items-center gap-2.5 border-b border-slate-200 px-5 py-4">
-          <Phone className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
+        <div className="flex items-center gap-2.5 border-b border-slate-200 px-4 sm:px-5 py-4">
+          <Phone className="h-5 w-5 shrink-0 text-[#0891B2]" aria-hidden="true" />
           <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
             {lang === 'en' ? 'Official Karnataka Citizen Helplines' : 'ಕರ್ನಾಟಕ ಅಧಿಕೃತ ನಾಗರಿಕ ಸಹಾಯವಾಣಿಗಳು'}
           </h2>
@@ -94,15 +94,15 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
           {OFFICIAL_HELPLINES.map((line, i) => (
             <div
               key={i}
-              className="flex flex-col gap-1 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-1 px-4 sm:px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-[#0B1E3D]">{t(line.name, lang)}</p>
                 <p className="text-xs text-slate-500">{t(line.hours, lang)}</p>
               </div>
               <a
                 href={`tel:${line.number.replace(/[^0-9+]/g, '')}`}
-                className="font-mono text-sm font-semibold text-[#0891B2] hover:text-[#0E7490] tabular-nums whitespace-nowrap"
+                className="inline-flex min-h-[40px] w-fit items-center font-mono text-sm font-semibold text-[#0891B2] hover:text-[#0E7490] tabular-nums break-words"
               >
                 {line.number}
               </a>
@@ -124,7 +124,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={lang === 'en' ? 'Search FAQs...' : 'ಪ್ರಶ್ನೆಗಳನ್ನು ಹುಡುಕಿ...'}
-              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+              className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
             />
           </div>
         </div>
@@ -138,9 +138,9 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : faq.id)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded-xl"
+                  className="flex min-h-[48px] w-full items-center justify-between gap-4 px-4 sm:px-5 py-3.5 sm:py-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded-xl"
                 >
-                  <span className="text-sm font-semibold text-[#0B1E3D]">
+                  <span className="text-sm font-semibold text-[#0B1E3D] min-w-0 break-words">
                     {t(faq.question, lang)}
                   </span>
                   {isOpen ? (
@@ -150,7 +150,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
                   )}
                 </button>
                 {isOpen && (
-                  <div className="border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-600">
+                  <div className="border-t border-slate-100 px-4 sm:px-5 py-4 text-sm leading-relaxed text-slate-600">
                     {t(faq.answer, lang)}
                   </div>
                 )}
@@ -161,7 +161,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
       </section>
 
       {/* Safe Feedback / Suggest a Rejection Guide Form */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+      <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-6 space-y-4">
         <div className="space-y-1">
           <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
             {lang === 'en' ? 'Suggest a Missing Rejection Remark or Correction Guide' : 'ಹೊಸ ತಿರಸ್ಕಾರ ಕಾರಣ ಅಥವಾ ಮಾರ್ಗದರ್ಶಿ ಸೂಚಿಸಿ'}
@@ -202,7 +202,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
                   id="help-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-[#0F172A] focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-base sm:text-sm text-[#0F172A] focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                 >
                   <option value="certificates">{lang === 'en' ? 'Certificates (Income/Caste/Domicile)' : 'ಪ್ರಮಾಣಪತ್ರಗಳು'}</option>
                   <option value="scholarships">{lang === 'en' ? 'Scholarships (SSP / NSP)' : 'ವಿದ್ಯಾರ್ಥಿವೇತನ'}</option>
@@ -220,7 +220,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
                   placeholder={lang === 'en' ? 'e.g., Mysuru, Belagavi' : 'ಉದಾ: ಮೈಸೂರು, ಬೆಳಗಾವಿ'}
-                  className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                  className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
                 />
               </div>
             </div>
@@ -239,7 +239,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
                     ? 'Example: What documents are needed if my BBMP e-Khata draft shows wrong built-up area?'
                     : 'ಉದಾ: ಬಿಬಿಎಂಪಿ ಇ-ಖಾತಾ ಕರಡಿನಲ್ಲಿ ಅಳತೆ ತಪ್ಪಾಗಿದ್ದರೆ ಯಾವ ದಾಖಲೆ ಬೇಕು?'
                 }
-                className="w-full rounded-lg border border-slate-200 bg-white p-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+                className="w-full rounded-lg border border-slate-200 bg-white p-3 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
               />
             </div>
 
@@ -252,7 +252,7 @@ export function HelpCenterPage({ lang }: HelpCenterPageProps) {
 
             <button
               type="submit"
-              className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-[#0891B2] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0E7490] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+              className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg bg-[#0891B2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0E7490] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
             >
               {lang === 'en' ? 'Submit Guidance Suggestion' : 'ಸಲಹೆ ಸಲ್ಲಿಸಿ'}
             </button>

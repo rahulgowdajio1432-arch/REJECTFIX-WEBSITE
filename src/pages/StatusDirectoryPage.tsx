@@ -72,11 +72,11 @@ export function StatusDirectoryPage({ lang }: StatusDirectoryPageProps) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={lang === 'en' ? 'Search portal (Nadakacheri, SSP, Ahara, Bhoomi)...' : 'ಪೋರ್ಟಲ್ ಹುಡುಕಿ (ನಾಡಕಚೇರಿ, SSP, ಆಹಾರ, ಭೂಮಿ)...'}
-            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist">
           {(['all', 'citizen', 'scholarship', 'land', 'exam'] as StatusCategory[]).map((cat) => {
             const active = category === cat;
             return (
@@ -86,7 +86,7 @@ export function StatusDirectoryPage({ lang }: StatusDirectoryPageProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCategory(cat)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                className={`min-h-[38px] rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
                   active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
                 }`}
               >
@@ -106,17 +106,17 @@ export function StatusDirectoryPage({ lang }: StatusDirectoryPageProps) {
           {filtered.map((portal) => (
             <article
               key={portal.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+              className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-4"
             >
-              <div className="space-y-2">
-                <p className="font-mono text-xs text-[#0891B2]">{portal.portalName}</p>
+              <div className="space-y-2 min-w-0">
+                <p className="font-mono text-xs text-[#0891B2] break-words">{portal.portalName}</p>
                 <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
                   {t(portal.serviceName, lang)}
                 </h2>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-slate-600 break-words">
                   <span className="font-semibold text-slate-700">{t(UI_TEXT.labels.requiredId, lang)}:</span>{' '}
                   {t(portal.requiredIdentifier, lang)}{' '}
-                  <span className="font-mono text-slate-500">({portal.identifierExample})</span>
+                  <span className="font-mono text-slate-500 break-all">({portal.identifierExample})</span>
                 </p>
                 <p className="text-sm leading-relaxed text-slate-600">
                   {t(portal.instructions, lang)}
@@ -128,10 +128,10 @@ export function StatusDirectoryPage({ lang }: StatusDirectoryPageProps) {
                   href={portal.officialStatusUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[42px] w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] whitespace-nowrap"
+                  className="inline-flex min-h-[44px] w-full sm:w-auto max-w-full items-center justify-center gap-2 rounded-lg bg-[#0B1E3D] px-4 py-2 text-xs sm:text-sm font-medium text-white text-center transition-colors hover:bg-[#16325C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                 >
-                  <span>{t(UI_TEXT.actions.checkStatusOfficial, lang)}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  <span className="min-w-0 break-words leading-snug">{t(UI_TEXT.actions.checkStatusOfficial, lang)}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
               </div>
             </article>

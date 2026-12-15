@@ -5,7 +5,7 @@ interface BrandLogoProps {
 
 export function BrandLogo({ compact = false, darkText = true }: BrandLogoProps) {
   return (
-    <span className="inline-flex items-center gap-2.5 shrink-0">
+    <span className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0">
       <svg
         width="32"
         height="32"
@@ -13,7 +13,7 @@ export function BrandLogo({ compact = false, darkText = true }: BrandLogoProps) 
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="h-7 w-7 sm:h-8 sm:w-8 shrink-0"
       >
         <defs>
           <linearGradient id="arjimitraShieldGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
@@ -37,14 +37,14 @@ export function BrandLogo({ compact = false, darkText = true }: BrandLogoProps) 
       {!compact && (
         <span className="inline-flex flex-col leading-none">
           <span
-            className={`font-display text-base sm:text-lg font-extrabold tracking-tight whitespace-nowrap ${
+            className={`font-display text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap ${
               darkText ? 'text-[#0B1E3D]' : 'text-white'
             }`}
           >
             ARJIMITRA
           </span>
           <span
-            className={`mt-0.5 text-[10px] font-semibold tracking-normal whitespace-nowrap ${
+            className={`mt-0.5 text-[9px] sm:text-[10px] font-semibold tracking-normal whitespace-nowrap ${
               darkText ? 'text-[#0891B2]' : 'text-cyan-300'
             }`}
           >

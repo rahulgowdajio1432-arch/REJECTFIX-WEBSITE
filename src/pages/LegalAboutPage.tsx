@@ -12,7 +12,7 @@ interface LegalAboutPageProps {
 export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) {
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist">
         {(['about', 'privacy', 'terms'] as const).map((tab) => {
           const active = mode === tab;
           return (
@@ -22,7 +22,7 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
               role="tab"
               aria-selected={active}
               onClick={() => onNavigate(tab)}
-              className={`rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+              className={`min-h-[38px] rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
                 active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
               }`}
             >
@@ -35,7 +35,7 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
       <DisclaimerBanner lang={lang} />
 
       {mode === 'about' && (
-        <article className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+        <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8 space-y-5">
           <div className="flex items-center gap-2.5">
             <Info className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
             <h1 className="font-display text-2xl font-bold text-[#0B1E3D]">
@@ -68,7 +68,7 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
       )}
 
       {mode === 'privacy' && (
-        <article className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+        <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8 space-y-5">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
             <h1 className="font-display text-2xl font-bold text-[#0B1E3D]">
@@ -108,7 +108,7 @@ export function LegalAboutPage({ lang, mode, onNavigate }: LegalAboutPageProps) 
       )}
 
       {mode === 'terms' && (
-        <article className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-5">
+        <article className="rounded-xl border border-slate-200 bg-white p-4 sm:p-8 space-y-5">
           <div className="flex items-center gap-2.5">
             <Scale className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
             <h1 className="font-display text-2xl font-bold text-[#0B1E3D]">

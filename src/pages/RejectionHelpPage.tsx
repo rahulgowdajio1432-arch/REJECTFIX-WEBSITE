@@ -55,11 +55,11 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
       {/* Editorial Intro Split */}
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
-          <div className="p-6 sm:p-8 lg:col-span-7 flex flex-col justify-center space-y-3">
+          <div className="p-4 sm:p-8 lg:col-span-7 flex flex-col justify-center space-y-3">
             <p className="text-xs font-medium text-[#0891B2]">
               {t(UI_TEXT.nav.rejections, lang)}
             </p>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1E3D]" style={{ textWrap: 'balance' }}>
+            <h1 className="font-display text-xl sm:text-3xl font-bold text-[#0B1E3D]" style={{ textWrap: 'balance' }}>
               {lang === 'en'
                 ? 'Understand Why Your Application Was Rejected and Fix It Properly'
                 : 'ನಿಮ್ಮ ಅರ್ಜಿ ಏಕೆ ತಿರಸ್ಕೃತಗೊಂಡಿದೆ ಎಂದು ತಿಳಿದು ಸರಿಯಾಗಿ ಸರಿಪಡಿಸಿ'}
@@ -70,7 +70,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                 : 'ಹೆಸರಿನ ವ್ಯತ್ಯಾಸ, ತಪ್ಪಾದ ಹೋಬಳಿ ಆಯ್ಕೆ, SSP ಬ್ಯಾಂಕ್ NPCI ವಿಫಲತೆ ಅಥವಾ ಇ-ಖಾತಾ ದೋಷಗಳಂತಹ ತಿರಸ್ಕಾರ ಕಾರಣಗಳನ್ನು ಹುಡುಕಿ, ಮರು ಅರ್ಜಿಗೆ ಮುನ್ನ ದಾಖಲೆ ಸಿದ್ಧತೆ ಪೂರ್ಣಗೊಳಿಸಿ.'}
             </p>
           </div>
-          <div className="relative min-h-[200px] lg:col-span-5 bg-slate-100">
+          <div className="relative min-h-[180px] sm:min-h-[200px] max-h-[240px] lg:max-h-none lg:col-span-5 bg-slate-100">
             {!imgFailed ? (
               <img
                 src={deskChecklistImg}
@@ -80,7 +80,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                 className="h-full w-full object-cover lg:h-full"
               />
             ) : (
-              <div className="flex h-full min-h-[200px] items-center justify-center p-6 text-slate-500">
+              <div className="flex h-full min-h-[180px] items-center justify-center p-6 text-slate-500">
                 <FileCheck2 className="h-10 w-10 text-[#0891B2]" aria-hidden="true" />
               </div>
             )}
@@ -103,11 +103,11 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                 ? 'Search remark (Name mismatch, NPCI, Hobli, e-Khata, Photo)...'
                 : 'ತಿರಸ್ಕಾರ ಕಾರಣ ಹುಡುಕಿ (ಹೆಸರು, NPCI, ಹೋಬಳಿ, ಇ-ಖಾತಾ)...'
             }
-            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
+            className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-4 text-base sm:text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0891B2] focus:outline-none focus:ring-2 focus:ring-[#0891B2]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
+        <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-full sm:w-fit" role="tablist">
           {(['all', 'certificates', 'scholarships', 'property', 'exams'] as RejectionCat[]).map((cat) => {
             const active = category === cat;
             return (
@@ -117,7 +117,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                 role="tab"
                 aria-selected={active}
                 onClick={() => setCategory(cat)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                className={`min-h-[38px] rounded-md px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
                   active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
                 }`}
               >
@@ -140,7 +140,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
               onClick={() => {
                 if (user) void recordRecentItem(`rejection:${guide.id}`);
               }}
-              className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
+              className={`rounded-xl border bg-white p-4 sm:p-6 space-y-5 ${
                 highlightId === guide.id ? 'border-[#0891B2]' : 'border-slate-200'
               }`}
             >
@@ -156,7 +156,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                     </h2>
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full md:w-auto">
                   <ExternalPortalButton
                     url={guide.officialPortalUrl}
                     label={guide.officialPortalName}
@@ -166,7 +166,7 @@ export function RejectionHelpPage({ lang, highlightId }: RejectionHelpPageProps)
                   <button
                     type="button"
                     onClick={() => { window.location.hash = 'status'; }}
-                    className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-sm font-semibold text-[#0B1E3D] hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-xs sm:text-sm font-semibold text-[#0B1E3D] text-center hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
                   >
                     {lang === 'en' ? 'Check Application Status' : 'ಅರ್ಜಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}
                   </button>
