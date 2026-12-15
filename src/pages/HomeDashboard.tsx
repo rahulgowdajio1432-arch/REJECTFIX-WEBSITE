@@ -1,0 +1,468 @@
+import {
+  AlertTriangle,
+  ArrowRight,
+  Award,
+  Bell,
+  Building2,
+  ExternalLink,
+  GraduationCap,
+  HelpCircle,
+  MapPin,
+  Search,
+  ShieldCheck,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { DisclaimerBanner } from '../components/DisclaimerBanner';
+import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { KARNATAKA_DISTRICTS } from '../data/districts';
+import { EXAMS_DATA } from '../data/exams';
+import { NOTIFICATIONS_DATA } from '../data/notifications';
+import { REJECTION_GUIDES } from '../data/rejections';
+import { SCHOLARSHIPS_DATA } from '../data/scholarships';
+import { GOVT_SERVICES } from '../data/services';
+import { UI_TEXT, t } from '../i18n/translations';
+import { Language, PageId } from '../types';
+
+interface HomeDashboardProps {
+  lang: Language;
+  onNavigate: (page: PageId, highlightId?: string) => void;
+}
+
+export function HomeDashboard({ lang, onNavigate }: HomeDashboardProps) {
+  const [query, setQuery] = useState('');
+  const [heroImgFailed, setHeroImgFailed] = useState(false);
+
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+
+    const matches: Array<{
+      id: string;
+      page: PageId;
+      categoryLabel: { en: string; kn: string };
+      title: { en: string; kn: string };
+    }> = [];
+
+    GOVT_SERVICES.forEach((s) => {
+      if (
+        s.name.en.toLowerCase().includes(q) ||
+        s.name.kn.toLowerCase().includes(q) ||
+        s.summary.en.toLowerCase().includes(q)
+      ) {
+        matches.push({ id: s.id, page: 'services', categoryLabel: UI_TEXT.nav.services, title: s.name });
+      }
+    });
+
+    REJECTION_GUIDES.forEach((r) => {
+      if (
+        r.remarkTitle.en.toLowerCase().includes(q) ||
+        r.remarkTitle.kn.toLowerCase().includes(q) ||
+        r.rootCause.en.toLowerCase().includes(q)
+      ) {
+        matches.push({ id: r.id, page: 'rejections', categoryLabel: UI_TEXT.nav.rejections, title: r.remarkTitle });
+      }
+    });
+
+    KARNATAKA_DISTRICTS.forEach((d) => {
+      if (
+        d.name.en.toLowerCase().includes(q) ||
+        d.name.kn.toLowerCase().includes(q) ||
+        d.headquarters.en.toLowerCase().includes(q)
+      ) {
+        matches.push({ id: d.id, page: 'districts', categoryLabel: UI_TEXT.nav.districts, title: d.name });
+      }
+    });
+
+    SCHOLARSHIPS_DATA.forEach((sc) => {
+      if (sc.name.en.toLowerCase().includes(q) || sc.name.kn.toLowerCase().includes(q)) {
+        matches.push({ id: sc.id, page: 'scholarships', categoryLabel: UI_TEXT.nav.scholarships, title: sc.name });
+      }
+    });
+
+    EXAMS_DATA.forEach((ex) => {
+      if (ex.name.en.toLowerCase().includes(q) || ex.name.kn.toLowerCase().includes(q)) {
+        matches.push({ id: ex.id, page: 'exams', categoryLabel: UI_TEXT.nav.exams, title: ex.name });
+      }
+    });
+
+    return matches.slice(0, 8);
+  }, [query]);
+
+  const moduleCards: Array<{
+    page: PageId;
+    title: { en: string; kn: string };
+    desc: { en: string; kn: string };
+    meta: { en: string; kn: string };
+    icon: typeof Building2;
+  }> = [
+    {
+      page: 'services',
+      title: UI_TEXT.nav.services,
+      desc: {
+        en: 'Income, Caste, Residence, Birth/Death, Ration Card, e-Khata & Bhoomi RTC checklists.',
+        kn: 'ಆದಾಯ, ಜಾತಿ, ವಾಸಸ್ಥಳ, ಜನನ/ಮರಣ, ರೇಷನ್ ಕಾರ್ಡ್, ಇ-ಖಾತಾ ಮತ್ತು ಭೂಮಿ ಪಟ್ಟಿಗಳು.',
+      },
+      meta: { en: '8 Core Service Guides', kn: '8 ಪ್ರಮುಖ ಸೇವಾ ಮಾರ್ಗದರ್ಶಿ' },
+      icon: Building2,
+    },
+    {
+      page: 'districts',
+      title: UI_TEXT.nav.districts,
+      desc: {
+        en: 'All 31 Karnataka districts with taluk notes, civic centers & official NIC portals.',
+        kn: 'ಎಲ್ಲಾ 31 ಕರ್ನಾಟಕ ಜಿಲ್ಲೆಗಳು, ತಾಲೂಕು ಮಾಹಿತಿ, ಸೇವಾ ಕೇಂದ್ರಗಳು ಮತ್ತು NIC ಪೋರ್ಟಲ್‌ಗಳು.',
+      },
+      meta: { en: 'All 31 Districts Covered', kn: 'ಎಲ್ಲಾ 31 ಜಿಲ್ಲೆಗಳ ಮಾಹಿತಿ' },
+      icon: MapPin,
+    },
+    {
+      page: 'scholarships',
+      title: UI_TEXT.nav.scholarships,
+      desc: {
+        en: 'SSP Pre/Post-Matric, NSP, Minority Welfare (DOM) & Vidyasiri DBT guidance.',
+        kn: 'SSP, NSP, ಅಲ್ಪಸಂಖ್ಯಾತರ (DOM) ಮತ್ತು ವಿದ್ಯಾಸಿರಿ ವಿದ್ಯಾರ್ಥಿವೇತನ ಮಾರ್ಗದರ್ಶನ.',
+      },
+      meta: { en: '5 Major Scholarship Tracks', kn: '5 ಪ್ರಮುಖ ವಿದ್ಯಾರ್ಥಿವೇತನ' },
+      icon: GraduationCap,
+    },
+    {
+      page: 'exams',
+      title: UI_TEXT.nav.exams,
+      desc: {
+        en: 'KPSC, KEA, Police (KSP), UPSC, SSC, Banking (IBPS) & Railway exam rules.',
+        kn: 'KPSC, KEA, ಪೊಲೀಸ್, UPSC, SSC, ಬ್ಯಾಂಕಿಂಗ್ ಮತ್ತು ರೈಲ್ವೆ ಪರೀಕ್ಷಾ ನಿಯಮಗಳು.',
+      },
+      meta: { en: '7 Exam Boards Covered', kn: '7 ಪರೀಕ್ಷಾ ಮಂಡಳಿಗಳು' },
+      icon: Award,
+    },
+    {
+      page: 'status',
+      title: UI_TEXT.nav.status,
+      desc: {
+        en: 'Official portal directory to check Nadakacheri, Seva Sindhu, SSP, Ahara & e-Khata.',
+        kn: 'ನಾಡಕಚೇರಿ, ಸೇವಾ ಸಿಂಧು, SSP, ಆಹಾರ ಮತ್ತು ಇ-ಖಾತಾ ಅಧಿಕೃತ ಅರ್ಜಿ ಸ್ಥಿತಿ ಲಿಂಕ್‌ಗಳು.',
+      },
+      meta: { en: '9 Official Status Portals', kn: '9 ಅಧಿಕೃತ ಸ್ಥಿತಿ ಪೋರ್ಟಲ್‌ಗಳು' },
+      icon: ExternalLink,
+    },
+    {
+      page: 'rejections',
+      title: UI_TEXT.nav.rejections,
+      desc: {
+        en: 'Fix name mismatches, NPCI failures, wrong taluk routing & missing income proofs.',
+        kn: 'ಹೆಸರು ವ್ಯತ್ಯಾಸ, NPCI ವಿಫಲತೆ, ತಪ್ಪಾದ ತಾಲೂಕು ಮತ್ತು ದಾಖಲೆ ದೋಷ ಸರಿಪಡಿಸಿ.',
+      },
+      meta: { en: '6 Detailed Fix Guides', kn: '6 ವಿವರವಾದ ಪರಿಹಾರಗಳು' },
+      icon: AlertTriangle,
+    },
+  ];
+
+  return (
+    <div className="space-y-8">
+      {/* Clear Non-Government Notice */}
+      <DisclaimerBanner lang={lang} />
+
+      {/* Hero Section: Balanced 2-Column Split + Full-Width KPI Strip */}
+      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-[#0B1E3D] text-white">
+        <div className="grid grid-cols-1 lg:grid-cols-12 lg:items-stretch">
+          <div className="p-6 sm:p-8 lg:col-span-7 lg:p-10 flex flex-col justify-center space-y-6">
+            <div className="space-y-3">
+              <p className="text-xs font-medium text-cyan-300">
+                {t(UI_TEXT.actions.guestModeLabel, lang)} · {t({ en: 'Karnataka Statewide', kn: 'ಕರ್ನಾಟಕ ರಾಜ್ಯವ್ಯಾಪಿ' }, lang)}
+              </p>
+              <h1
+                className="font-display font-bold tracking-tight text-white leading-[1.15]"
+                style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)', textWrap: 'balance' }}
+              >
+                {t(UI_TEXT.home.heroTitle, lang)}
+              </h1>
+              <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-slate-200">
+                {t(UI_TEXT.home.heroSubtitle, lang)}
+              </p>
+            </div>
+
+            {/* Global Instant Search */}
+            <div className="relative max-w-2xl">
+              <label htmlFor="home-search" className="sr-only">
+                {t(UI_TEXT.actions.searchPlaceholder, lang)}
+              </label>
+              <div className="relative flex items-center">
+                <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400" aria-hidden="true" />
+                <input
+                  id="home-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t(UI_TEXT.actions.searchPlaceholder, lang)}
+                  className="h-12 w-full rounded-xl border border-white/15 bg-white pl-10 pr-4 text-sm text-[#0F172A] placeholder:text-slate-500 focus:border-[#06B6D4] focus:outline-none focus:ring-2 focus:ring-[#06B6D4]"
+                />
+              </div>
+
+              {query.trim().length > 0 && (
+                <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2 text-[#0F172A] shadow-lg">
+                  {searchResults.length > 0 ? (
+                    <ul className="divide-y divide-slate-100">
+                      {searchResults.map((res) => (
+                        <li key={`${res.page}-${res.id}`}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuery('');
+                              onNavigate(res.page, res.id);
+                            }}
+                            className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-medium text-[#0B1E3D] truncate">{t(res.title, lang)}</p>
+                              <p className="text-xs text-slate-500">{t(res.categoryLabel, lang)}</p>
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0 text-[#0891B2]" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="px-3 py-3 text-sm text-slate-600">{t(UI_TEXT.labels.noResults, lang)}</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Primary & Secondary Hero Actions */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onNavigate('rejections')}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#0891B2] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#06B6D4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap shrink-0"
+              >
+                <span>{t(UI_TEXT.home.ctaPrimary, lang)}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('status')}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#06B6D4] whitespace-nowrap shrink-0"
+              >
+                <span>{t(UI_TEXT.home.ctaSecondary, lang)}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Media Column */}
+          <div className="relative min-h-[240px] lg:col-span-5 bg-[#122B54]">
+            {!heroImgFailed ? (
+              <img
+                src="/src/assets/images/karnataka_civic_architecture_1797344874738.jpg"
+                alt={lang === 'en' ? 'Vidhana Soudha Bengaluru civic architecture' : 'ಬೆಂಗಳೂರು ವಿಧಾನಸೌಧ ಕಟ್ಟಡ'}
+                referrerPolicy="no-referrer"
+                onError={() => setHeroImgFailed(true)}
+                className="h-full w-full object-cover lg:h-full"
+              />
+            ) : (
+              <div className="flex h-full min-h-[240px] items-center justify-center p-8 text-center">
+                <div className="space-y-2">
+                  <Building2 className="mx-auto h-10 w-10 text-cyan-300" aria-hidden="true" />
+                  <p className="font-display text-lg font-semibold text-white">Karnataka Civic Guidance</p>
+                </div>
+              </div>
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1E3D]/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[#0B1E3D]/55 lg:via-transparent" />
+          </div>
+        </div>
+
+        {/* Full-Width 4-Column KPI Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-white/15 bg-[#0F294A]">
+          <div className="border-b lg:border-b-0 border-r border-white/10 px-5 py-4">
+            <p className="font-mono text-2xl font-semibold text-white tabular-nums">31</p>
+            <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.districts, lang)}</p>
+          </div>
+          <div className="border-b lg:border-b-0 lg:border-r border-white/10 px-5 py-4">
+            <p className="font-mono text-2xl font-semibold text-white tabular-nums">8+</p>
+            <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.services, lang)}</p>
+          </div>
+          <div className="border-r border-white/10 px-5 py-4">
+            <p className="font-mono text-2xl font-semibold text-cyan-300 tabular-nums">6</p>
+            <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.rejectionGuides, lang)}</p>
+          </div>
+          <div className="px-5 py-4">
+            <p className="font-mono text-2xl font-semibold text-white tabular-nums">0</p>
+            <p className="mt-0.5 text-xs text-slate-300">{t(UI_TEXT.home.metrics.guestAccess, lang)}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Guidance Modules Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-xl font-bold text-[#0B1E3D]">
+            {t(UI_TEXT.home.quickCategoriesTitle, lang)}
+          </h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('help')}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0891B2] hover:text-[#0E7490] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden="true" />
+            <span>{t(UI_TEXT.nav.help, lang)}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {moduleCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <button
+                key={card.page}
+                type="button"
+                onClick={() => onNavigate(card.page)}
+                className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-[#0891B2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-50 text-[#0891B2]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">{t(card.meta, lang)}</span>
+                  </div>
+                  <h3 className="font-display text-base font-bold text-[#0B1E3D] group-hover:text-[#0891B2] transition-colors">
+                    {t(card.title, lang)}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    {t(card.desc, lang)}
+                  </p>
+                </div>
+                <div className="mt-4 flex items-center gap-1.5 text-xs font-semibold text-[#0891B2]">
+                  <span>{t(UI_TEXT.actions.exploreAll, lang)}</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Spotlight Section: Common Rejection Fixes + Safety Commitment */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+              {t(UI_TEXT.home.spotlightTitle, lang)}
+            </h2>
+            <button
+              type="button"
+              onClick={() => onNavigate('rejections')}
+              className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
+            >
+              {t(UI_TEXT.actions.exploreAll, lang)}
+            </button>
+          </div>
+
+          <ul className="divide-y divide-slate-100">
+            {REJECTION_GUIDES.slice(0, 4).map((guide) => (
+              <li key={guide.id} className="py-3 first:pt-1 last:pb-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('rejections', guide.id)}
+                  className="flex w-full items-start justify-between gap-4 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] rounded"
+                >
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-[#0B1E3D] group-hover:text-[#0891B2] transition-colors">
+                      {t(guide.remarkTitle, lang)}
+                    </p>
+                    <p className="text-xs text-slate-500">{t(guide.departmentContext, lang)}</p>
+                  </div>
+                  <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400 group-hover:text-[#0891B2]" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Citizen Safety & Privacy Card */}
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+            <ShieldCheck className="h-5 w-5 text-[#0891B2] shrink-0" aria-hidden="true" />
+            <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+              {t(UI_TEXT.home.safetyCardTitle, lang)}
+            </h2>
+          </div>
+
+          <ul className="space-y-3 text-sm leading-relaxed text-slate-600">
+            {UI_TEXT.home.safetyPoints.map((pt, i) => (
+              <li key={i} className="flex items-start gap-2.5">
+                <span className="font-mono text-xs font-semibold text-[#0891B2] mt-0.5 tabular-nums">
+                  0{i + 1}.
+                </span>
+                <span>{t(pt, lang)}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="pt-2 flex flex-wrap gap-2">
+            <ExternalPortalButton
+              url="https://sevasindhu.karnataka.gov.in/"
+              label="Seva Sindhu Official"
+              lang={lang}
+              variant="secondary"
+            />
+            <ExternalPortalButton
+              url="https://nadakacheri.karnataka.gov.in/"
+              label="Nadakacheri Official"
+              lang={lang}
+              variant="secondary"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Recent Notifications Preview */}
+      <section className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <Bell className="h-5 w-5 text-[#0891B2]" aria-hidden="true" />
+            <h2 className="font-display text-lg font-bold text-[#0B1E3D]">
+              {t(UI_TEXT.home.notificationsPreviewTitle, lang)}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('notifications')}
+            className="text-sm font-medium text-[#0891B2] hover:text-[#0E7490] whitespace-nowrap"
+          >
+            {t(UI_TEXT.actions.exploreAll, lang)}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {NOTIFICATIONS_DATA.slice(0, 3).map((item) => (
+            <article
+              key={item.id}
+              className="flex flex-col justify-between rounded-lg border border-slate-200 bg-slate-50/50 p-4 space-y-3"
+            >
+              <div className="space-y-1.5">
+                <p className="text-xs text-slate-500">
+                  {item.officialSource} · {item.dateLabel}
+                </p>
+                <h3 className="text-sm font-semibold text-[#0B1E3D] leading-snug">
+                  {t(item.title, lang)}
+                </h3>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  {t(item.summary, lang)}
+                </p>
+              </div>
+              <a
+                href={item.officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0891B2] hover:text-[#0E7490]"
+              >
+                <span>{t(UI_TEXT.actions.openOfficialPortal, lang)}</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,135 @@
+import { useMemo, useState } from 'react';
+import { ChecklistBox } from '../components/ChecklistBox';
+import { DisclaimerBanner } from '../components/DisclaimerBanner';
+import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { SCHOLARSHIPS_DATA } from '../data/scholarships';
+import { UI_TEXT, t } from '../i18n/translations';
+import { Language, ScholarshipCategory } from '../types';
+
+interface ScholarshipsPageProps {
+  lang: Language;
+  highlightId?: string | null;
+}
+
+const CATEGORIES: Array<'all' | ScholarshipCategory> = ['all', 'state', 'central', 'minority', 'special'];
+
+const CATEGORY_LABELS: Record<'all' | ScholarshipCategory, { en: string; kn: string }> = {
+  all: UI_TEXT.labels.all,
+  state: { en: 'SSP State Schemes', kn: 'SSP ರಾಜ್ಯ ಯೋಜನೆಗಳು' },
+  central: { en: 'NSP Central Schemes', kn: 'NSP ಕೇಂದ್ರ ಯೋಜನೆಗಳು' },
+  minority: { en: 'Minority Welfare', kn: 'ಅಲ್ಪಸಂಖ್ಯಾತರ ಕಲ್ಯಾಣ' },
+  special: { en: 'Vidyasiri & Prize Money', kn: 'ವಿದ್ಯಾಸಿರಿ ಮತ್ತು ಪ್ರೋತ್ಸಾಹಧನ' },
+};
+
+export function ScholarshipsPage({ lang, highlightId }: ScholarshipsPageProps) {
+  const [category, setCategory] = useState<'all' | ScholarshipCategory>('all');
+
+  const filtered = useMemo(() => {
+    return SCHOLARSHIPS_DATA.filter((item) => category === 'all' || item.category === category);
+  }, [category]);
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1E3D]">
+          {t(UI_TEXT.nav.scholarships, lang)}
+        </h1>
+        <p className="text-sm text-slate-600 max-w-3xl">
+          {t(
+            {
+              en: 'Guidance for Karnataka SSP (Pre-Matric & Post-Matric), National Scholarship Portal (NSP), Minority Welfare (DOM), and Vidyasiri schemes—with NPCI bank seeding and e-Attestation checklists.',
+              kn: 'ಕರ್ನಾಟಕ SSP (ಮೆಟ್ರಿಕ್ ಪೂರ್ವ ಮತ್ತು ನಂತರ), ರಾಷ್ಟ್ರೀಯ ವಿದ್ಯಾರ್ಥಿವೇತನ (NSP), ಅಲ್ಪಸಂಖ್ಯಾತರ ಕಲ್ಯಾಣ (DOM) ಹಾಗೂ ವಿದ್ಯಾಸಿರಿ ಯೋಜನೆಗಳ ಮಾರ್ಗದರ್ಶನ.',
+            },
+            lang
+          )}
+        </p>
+      </div>
+
+      <DisclaimerBanner lang={lang} compact />
+
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+        {CATEGORIES.map((cat) => {
+          const active = category === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setCategory(cat)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
+              }`}
+            >
+              {t(CATEGORY_LABELS[cat], lang)}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-5">
+        {filtered.map((item) => (
+          <article
+            key={item.id}
+            className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
+              highlightId === item.id ? 'border-[#0891B2]' : 'border-slate-200'
+            }`}
+          >
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="space-y-1.5 max-w-3xl">
+                <p className="text-xs text-slate-500">
+                  {t(item.provider, lang)} · {t(item.statusLabel, lang)}
+                </p>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D]">
+                  {t(item.name, lang)}
+                </h2>
+                <p className="text-sm font-medium text-[#0891B2]">
+                  {t(item.amountOrBenefit, lang)}
+                </p>
+              </div>
+              <ExternalPortalButton
+                url={item.officialPortalUrl}
+                label={item.officialPortalName}
+                lang={lang}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-t border-slate-100 pt-5">
+              <div className="lg:col-span-6">
+                <ChecklistBox
+                  storageKey={`sch_${item.id}`}
+                  items={item.documents}
+                  lang={lang}
+                />
+              </div>
+
+              <div className="lg:col-span-6 space-y-4">
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold text-[#0B1E3D]">
+                    {t(UI_TEXT.labels.eligibility, lang)}
+                  </h3>
+                  <ul className="space-y-1.5 text-sm text-slate-600 list-disc pl-5">
+                    {item.eligibility.map((el, i) => (
+                      <li key={i}>{t(el, lang)}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-cyan-200/80 bg-cyan-50/50 p-4 space-y-2">
+                  <h3 className="text-sm font-semibold text-[#0B1E3D]">
+                    {lang === 'en' ? 'Prevent Scholarship Rejections' : 'ವಿದ್ಯಾರ್ಥಿವೇತನ ತಿರಸ್ಕಾರ ತಡೆಯಲು ಕ್ರಮಗಳು'}
+                  </h3>
+                  <ul className="space-y-1.5 text-xs leading-relaxed text-slate-700 list-disc pl-4">
+                    {item.rejectionPrevention.map((tip, i) => (
+                      <li key={i}>{t(tip, lang)}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

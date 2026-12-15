@@ -1,0 +1,122 @@
+import { useMemo, useState } from 'react';
+import { ChecklistBox } from '../components/ChecklistBox';
+import { DisclaimerBanner } from '../components/DisclaimerBanner';
+import { ExternalPortalButton } from '../components/ExternalPortalButton';
+import { EXAMS_DATA } from '../data/exams';
+import { UI_TEXT, t } from '../i18n/translations';
+import { ExamCategory, Language } from '../types';
+
+interface ExamsPageProps {
+  lang: Language;
+  highlightId?: string | null;
+}
+
+const CATEGORIES: Array<'all' | ExamCategory> = ['all', 'karnataka', 'central', 'banking', 'railway'];
+
+const CATEGORY_LABELS: Record<'all' | ExamCategory, { en: string; kn: string }> = {
+  all: UI_TEXT.labels.all,
+  karnataka: { en: 'Karnataka (KPSC / KEA / Police)', kn: 'ಕರ್ನಾಟಕ (KPSC / KEA / ಪೊಲೀಸ್)' },
+  central: { en: 'Central (UPSC / SSC)', kn: 'ಕೇಂದ್ರ (UPSC / SSC)' },
+  banking: { en: 'Banking (IBPS / SBI)', kn: 'ಬ್ಯಾಂಕಿಂಗ್ (IBPS / SBI)' },
+  railway: { en: 'Railway (RRB)', kn: 'ರೈಲ್ವೆ (RRB)' },
+};
+
+export function ExamsPage({ lang, highlightId }: ExamsPageProps) {
+  const [category, setCategory] = useState<'all' | ExamCategory>('all');
+
+  const filtered = useMemo(() => {
+    return EXAMS_DATA.filter((ex) => category === 'all' || ex.category === category);
+  }, [category]);
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0B1E3D]">
+          {t(UI_TEXT.nav.exams, lang)}
+        </h1>
+        <p className="text-sm text-slate-600 max-w-3xl">
+          {t(
+            {
+              en: 'Application guidance for KPSC, KEA, Karnataka Police, UPSC, SSC, Banking, and Railway exams—focusing on OTR accuracy, State vs Central certificate formats, and photo/signature compliance.',
+              kn: 'KPSC, KEA, ಕರ್ನಾಟಕ ಪೊಲೀಸ್, UPSC, SSC, ಬ್ಯಾಂಕಿಂಗ್ ಮತ್ತು ರೈಲ್ವೆ ಪರೀಕ್ಷೆಗಳಿಗೆ ಅರ್ಜಿ ಮಾರ್ಗದರ್ಶನ—OTR ನಿಖರತೆ, ರಾಜ್ಯ ಮತ್ತು ಕೇಂದ್ರ ಪ್ರಮಾಣಪತ್ರ ನಮೂನೆ ಹಾಗೂ ಫೋಟೋ ನಿಯಮಗಳು.',
+            },
+            lang
+          )}
+        </p>
+      </div>
+
+      <DisclaimerBanner lang={lang} compact />
+
+      <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1 w-fit" role="tablist">
+        {CATEGORIES.map((cat) => {
+          const active = category === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setCategory(cat)}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2] ${
+                active ? 'bg-white text-[#0B1E3D] shadow-xs' : 'text-slate-600 hover:text-[#0B1E3D]'
+              }`}
+            >
+              {t(CATEGORY_LABELS[cat], lang)}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="space-y-5">
+        {filtered.map((exam) => (
+          <article
+            key={exam.id}
+            className={`rounded-xl border bg-white p-5 sm:p-6 space-y-5 ${
+              highlightId === exam.id ? 'border-[#0891B2]' : 'border-slate-200'
+            }`}
+          >
+            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+              <div className="space-y-1.5 max-w-3xl">
+                <p className="text-xs text-slate-500">
+                  {t(exam.conductingBody, lang)} · {t(exam.frequency, lang)}
+                </p>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#0B1E3D]">
+                  {t(exam.name, lang)}
+                </h2>
+                <p className="text-sm text-slate-600">{t(exam.eligibilitySummary, lang)}</p>
+              </div>
+              <ExternalPortalButton
+                url={exam.officialPortalUrl}
+                label={exam.officialPortalName}
+                lang={lang}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-t border-slate-100 pt-5">
+              <div className="lg:col-span-6">
+                <ChecklistBox
+                  storageKey={`exam_${exam.id}`}
+                  items={exam.documentsRequired}
+                  lang={lang}
+                />
+              </div>
+
+              <div className="lg:col-span-6">
+                <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-4 space-y-2">
+                  <h3 className="text-sm font-semibold text-[#0B1E3D]">
+                    {lang === 'en' ? 'Common Exam Form Rejection Pitfalls' : 'ಪರೀಕ್ಷಾ ಅರ್ಜಿ ತಿರಸ್ಕಾರವಾಗುವ ಸಾಮಾನ್ಯ ತಪ್ಪುಗಳು'}
+                  </h3>
+                  <ul className="space-y-2 text-xs leading-relaxed text-slate-700 list-disc pl-4">
+                    {exam.keyPitfalls.map((pit, idx) => (
+                      <li key={idx}>{t(pit, lang)}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
