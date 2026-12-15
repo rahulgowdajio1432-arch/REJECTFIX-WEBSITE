@@ -85,11 +85,20 @@ export function ExamsPage({ lang, highlightId }: ExamsPageProps) {
                 </h2>
                 <p className="text-sm text-slate-600">{t(exam.eligibilitySummary, lang)}</p>
               </div>
-              <ExternalPortalButton
-                url={exam.officialPortalUrl}
-                label={exam.officialPortalName}
-                lang={lang}
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <ExternalPortalButton
+                  url={exam.officialPortalUrl}
+                  label={exam.officialPortalName}
+                  lang={lang}
+                />
+                <button
+                  type="button"
+                  onClick={() => { window.location.hash = 'status'; }}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-sm font-semibold text-[#0B1E3D] hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                >
+                  {lang === 'en' ? 'Check Application / Exam Status' : 'ಅರ್ಜಿ / ಪರೀಕ್ಷೆ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border-t border-slate-100 pt-5">
