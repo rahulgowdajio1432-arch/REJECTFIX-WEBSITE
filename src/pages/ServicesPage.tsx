@@ -152,6 +152,13 @@ export function ServicesPage({ lang, highlightId }: ServicesPageProps) {
                         label={srv.officialPortalName}
                         lang={lang}
                       />
+                      <button
+                        type="button"
+                        onClick={() => { window.location.hash = 'status'; }}
+                        className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#0891B2] bg-cyan-50 px-4 py-2 text-sm font-semibold text-[#0B1E3D] hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0891B2]"
+                      >
+                        {lang === 'en' ? 'Check Application Status' : 'ಅರ್ಜಿ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ'}
+                      </button>
                     </div>
                   </div>
 
