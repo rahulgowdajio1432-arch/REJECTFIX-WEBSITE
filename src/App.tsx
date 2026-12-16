@@ -41,6 +41,11 @@ const UserDashboardPage = lazy(() =>
 const LegalAboutPage = lazy(() =>
   import('./pages/LegalAboutPage').then((m) => ({ default: m.LegalAboutPage }))
 );
+const GovernmentAssistantWidget = lazy(() =>
+  import('./components/GovernmentAssistantWidget').then((m) => ({
+    default: m.GovernmentAssistantWidget,
+  }))
+);
 
 const VALID_PAGES: PageId[] = [
   'home',
@@ -299,6 +304,15 @@ export default function App() {
               {renderPage()}
             </Suspense>
           </Layout>
+        )}
+        {!showWelcome && (
+          <Suspense fallback={null}>
+            <GovernmentAssistantWidget
+              lang={lang}
+              onNavigate={(page, targetId) => handleNavigate(page, targetId)}
+              hidden={authModalOpen}
+            />
+          </Suspense>
         )}
         {authModalOpen && (
           <Suspense fallback={null}>
